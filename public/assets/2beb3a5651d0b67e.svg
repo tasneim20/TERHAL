@@ -1,0 +1,78 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="800" height="744" viewBox="0 0 800 744" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Editorial travel image / editable illustration">
+<g clip-path="url(#clip0_0_8)">
+<rect width="800" height="744" rx="90" fill="#E8C7A5"/>
+<g id="Sky">
+<rect width="760" height="436.8" fill="#F4C9A2"/>
+</g>
+<circle id="Sun" cx="585.2" cy="103" r="38" fill="#F07859"/>
+<g id="Paris rooftop 1" clip-path="url(#clip1_0_8)">
+<rect width="108.571" height="527.8" transform="translate(0 382.2)" fill="#7F7391"/>
+<path id="Polygon" d="M54.2857 348.2L101.299 389.45H7.27291L54.2857 348.2Z" fill="#7F7391"/>
+</g>
+<g id="Paris rooftop 2" clip-path="url(#clip2_0_8)">
+<rect width="108.571" height="505.8" transform="translate(95 404.2)" fill="#222A68"/>
+<path id="Polygon_2" d="M149.286 370.2L196.299 411.45H102.273L149.286 370.2Z" fill="#222A68"/>
+</g>
+<g id="Paris rooftop 3" clip-path="url(#clip3_0_8)">
+<rect width="108.571" height="483.8" transform="translate(190 426.2)" fill="#7F7391"/>
+<path id="Polygon_3" d="M244.286 392.2L291.299 433.45H197.273L244.286 392.2Z" fill="#7F7391"/>
+</g>
+<g id="Paris rooftop 4" clip-path="url(#clip4_0_8)">
+<rect width="108.571" height="527.8" transform="translate(285 382.2)" fill="#222A68"/>
+<path id="Polygon_4" d="M339.286 348.2L386.299 389.45H292.273L339.286 348.2Z" fill="#222A68"/>
+</g>
+<g id="Paris rooftop 5" clip-path="url(#clip5_0_8)">
+<rect width="108.571" height="505.8" transform="translate(380 404.2)" fill="#7F7391"/>
+<path id="Polygon_5" d="M434.286 370.2L481.299 411.45H387.273L434.286 370.2Z" fill="#7F7391"/>
+</g>
+<g id="Paris rooftop 6" clip-path="url(#clip6_0_8)">
+<rect width="108.571" height="483.8" transform="translate(475 426.2)" fill="#222A68"/>
+<path id="Polygon_6" d="M529.286 392.2L576.299 433.45H482.273L529.286 392.2Z" fill="#222A68"/>
+</g>
+<g id="Paris rooftop 7" clip-path="url(#clip7_0_8)">
+<rect width="108.571" height="527.8" transform="translate(570 382.2)" fill="#7F7391"/>
+<path id="Polygon_7" d="M624.286 348.2L671.299 389.45H577.273L624.286 348.2Z" fill="#7F7391"/>
+</g>
+<g id="Paris rooftop 8" clip-path="url(#clip8_0_8)">
+<rect width="108.571" height="505.8" transform="translate(665 404.2)" fill="#222A68"/>
+<path id="Polygon_8" d="M719.286 370.2L766.299 411.45H672.273L719.286 370.2Z" fill="#222A68"/>
+</g>
+<g id="Eiffel Tower vector" clip-path="url(#clip9_0_8)">
+<path id="Vector" d="M394 447.3L425 209.3L456 447.3M405 369.3H445M398 424.3H452M408 447.3L425 379.3L442 447.3" stroke-width="6" stroke="#171D51"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_8">
+<rect width="800" height="744" rx="90" fill="white"/>
+</clipPath>
+<clipPath id="clip1_0_8">
+<rect width="108.571" height="527.8" fill="white" transform="translate(0 382.2)"/>
+</clipPath>
+<clipPath id="clip2_0_8">
+<rect width="108.571" height="505.8" fill="white" transform="translate(95 404.2)"/>
+</clipPath>
+<clipPath id="clip3_0_8">
+<rect width="108.571" height="483.8" fill="white" transform="translate(190 426.2)"/>
+</clipPath>
+<clipPath id="clip4_0_8">
+<rect width="108.571" height="527.8" fill="white" transform="translate(285 382.2)"/>
+</clipPath>
+<clipPath id="clip5_0_8">
+<rect width="108.571" height="505.8" fill="white" transform="translate(380 404.2)"/>
+</clipPath>
+<clipPath id="clip6_0_8">
+<rect width="108.571" height="483.8" fill="white" transform="translate(475 426.2)"/>
+</clipPath>
+<clipPath id="clip7_0_8">
+<rect width="108.571" height="527.8" fill="white" transform="translate(570 382.2)"/>
+</clipPath>
+<clipPath id="clip8_0_8">
+<rect width="108.571" height="505.8" fill="white" transform="translate(665 404.2)"/>
+</clipPath>
+<clipPath id="clip9_0_8">
+<rect width="90" height="250" fill="white" transform="translate(380 209.3)"/>
+</clipPath>
+</defs>
+</svg>
