@@ -1,0 +1,10 @@
+// The app's own styles. Order is the cascade, so it is kept as it was.
+@use "base";
+@use "landing";
+@use "onboarding";
+@use "workspace";
+@use "destination";
+@use "itinerary";
+@use "responsive";
+@use "trips";
+@use "language";

@@ -1,0 +1,39 @@
+/* The language switch, and what mirrors with the page. */
+
+/* Language switch */
+.language-switch {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--indigo);
+  font: 700 12px "DM Sans", "Noto Sans Arabic", sans-serif;
+  cursor: pointer;
+}
+.language-switch:hover { border-color: var(--indigo); }
+.language-switch.light { color: white; border-color: rgba(255, 255, 255, 0.4); }
+.language-switch.light:hover { border-color: white; }
+.onboarding-aside .language-switch { position: absolute; inset-inline-end: 24px; top: 22px; }
+
+/* Arrows and other glyphs that point one way are mirrored with the page. */
+[dir="rtl"] .button svg,
+[dir="rtl"] .back-link,
+[dir="rtl"] .back-to-map,
+[dir="rtl"] .route-list button > svg,
+[dir="rtl"] .view-itinerary svg,
+[dir="rtl"] .round-arrow svg,
+[dir="rtl"] .nearby-row button > svg,
+[dir="rtl"] .timeline-card > button svg {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .progress div i { margin-inline-start: auto; }
+.user-avatar, .language-switch { flex: none; }
+
+/* The header carries one more control now, so it stays inside narrow screens. */
+@media (max-width: 767px) {
+  .app-header { gap: 6px; padding-inline: 10px; }
+  .app-header nav { margin-inline-start: 6px; min-width: 0; flex: 1; }
+  .app-header nav button { padding-inline: 6px; }
+  .language-switch { padding: 0 9px; }
+}
