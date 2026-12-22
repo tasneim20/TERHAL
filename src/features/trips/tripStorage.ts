@@ -43,11 +43,10 @@ function isSpot(value: Partial<Spot> | null): value is Spot {
       value!.name,
       value!.area,
       value!.time,
-      value!.duration,
       value!.description,
       value!.reason,
     ].every((item) => typeof item === "string") &&
-    [value!.x, value!.y].every(Number.isFinite)
+    [value!.x, value!.y, value!.duration].every(Number.isFinite)
   );
 }
 
@@ -71,7 +70,22 @@ export function isTrip(value: unknown): value is Trip {
 }
 
 /** Checks one stored journey: a valid trip, and a day plan that matches it. */
+/**
+ * Trips saved before visit lengths were wording-free carry them as "1 hr 15"
+ * or "45 min". Read those as minutes rather than dropping the trip.
+ */
+function migrateDurations(value: unknown) {
+  const spots = (value as { trip?: { spots?: unknown } } | null)?.trip?.spots;
+  if (!Array.isArray(spots)) return;
+  for (const spot of spots as { duration?: unknown }[]) {
+    if (typeof spot?.duration !== "string") continue;
+    const [, hours, minutes] = /^(?:(\d+) hr ?)?(\d+)?/.exec(spot.duration) ?? [];
+    spot.duration = Number(hours ?? 0) * 60 + Number((hours ? minutes : undefined) ?? (hours ? 0 : minutes ?? 60));
+  }
+}
+
 function readJourney(value: unknown): SavedJourney | undefined {
+  migrateDurations(value);
   const saved = value as SavedJourney | null;
   if (!saved || !isTrip(saved.trip)) return undefined;
   const ids = new Set(saved.trip.spots.map(({ id }) => id));

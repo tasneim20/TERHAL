@@ -30,6 +30,13 @@ the document, so the whole page mirrors in Arabic. Layout uses logical CSS
 properties (`margin-inline-start`, `inset-inline-end`) rather than left and
 right, and clock times keep `dir="ltr"` so `9:00 AM` is not reordered.
 
+The Paris sample is ours to word, so it lives in the dictionaries too and
+follows the reader: switching language rewords it in place. A trip the
+traveler planned keeps the words it came back with.
+
+Visit lengths are stored as minutes, not as `1 hr 15`, so each language words
+them itself. Clock times stay in one format, because the schedule sorts by them.
+
 Trip content is not part of the dictionaries: places, day titles and companion
 replies come from Gemini in the language the traveler wrote in, and are rendered
 with `dir="auto"`. The API answers a failure with a `code`, which the browser

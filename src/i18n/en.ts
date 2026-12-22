@@ -153,6 +153,12 @@ export const en = {
     addToTrip: "Add to trip",
     removeFromTrip: "Remove from trip",
     recommended: "recommended",
+    duration: (minutes: number) => {
+      const hours = Math.floor(minutes / 60);
+      const rest = minutes % 60;
+      if (!hours) return `${rest} min`;
+      return rest ? `${hours} hr ${rest}` : `${hours} hr`;
+    },
     mapLookup: "Map lookup",
     exploreDetails: "Explore details",
     whyItFits: "Why it fits you",
@@ -240,6 +246,102 @@ export const en = {
   },
 
   /** Codes the API sends, so a failure reads in the traveler's language. */
+  /** The Paris trip a first visit explores, before planning one. */
+  sample: {
+    city: "Paris",
+    country: "France",
+    note: "Late starts, no rushed museums, and time to wander.",
+    days: ["Old Paris, new flavors", "Green paths & village streets", "Grand views, unhurried"],
+    spots: {
+      boulangerie: {
+        name: "Du Pain et des Idées",
+        area: "Canal Saint-Martin",
+        summary: "A slow pastry breakfast by the canal",
+        description:
+          "A storied neighborhood bakery known for its escargot pastries and warm, tiled interior.",
+        reason: "Matches your love for local craft, quiet mornings, and authentic food.",
+      },
+      market: {
+        name: "Marché des Enfants Rouges",
+        area: "Le Marais",
+        summary: "Choose lunch from Paris\u2019s oldest market",
+        description: "Paris\u2019s oldest covered market, filled with small counters and global flavors.",
+        reason: "A lively local stop with the variety and spontaneity you asked for.",
+      },
+      wine: {
+        name: "Le Baron Rouge",
+        area: "Aligre",
+        summary: "An evening glass among locals",
+        description: "A convivial standing wine bar where Parisians gather over seasonal plates.",
+        reason: "Relaxed, social, and delightfully unpolished\u2014the local evening you described.",
+      },
+      buttes: {
+        name: "Parc des Buttes-Chaumont",
+        area: "19th arrondissement",
+        summary: "Clifftop paths and morning views",
+        description: "Dramatic cliffs, a lake, and hillside paths with unexpected city views.",
+        reason: "A scenic walk with enough elevation to feel like a genuine escape.",
+      },
+      canal: {
+        name: "Canal Saint-Martin",
+        area: "10th arrondissement",
+        summary: "A tree-lined neighborhood walk",
+        description: "Tree-lined water, iron footbridges, and slow neighborhood life.",
+        reason: "A gentle reset between active stops, with plenty of caf\u00e9 options nearby.",
+      },
+      lux: {
+        name: "Jardin du Luxembourg",
+        area: "Latin Quarter",
+        summary: "Coffee and a garden wander",
+        description: "Formal gardens, shaded promenades, and classic green chairs around the basin.",
+        reason: "A calm, beautiful pause close to your historic route.",
+      },
+      sainte: {
+        name: "Sainte-Chapelle",
+        area: "\u00cele de la Cit\u00e9",
+        summary: "Stained glass and Gothic stories",
+        description:
+          "A Gothic jewel where fifteen soaring stained-glass windows tell a vivid story.",
+        reason: "A concentrated cultural experience that rewards a short, focused visit.",
+      },
+      carnavalet: {
+        name: "Mus\u00e9e Carnavalet",
+        area: "Le Marais",
+        summary: "The intimate story of Paris",
+        description: "The story of Paris told through intimate rooms, objects, and hidden courtyards.",
+        reason: "You wanted local history without spending half a day in a huge museum.",
+      },
+      arc: {
+        name: "Arc de Triomphe",
+        area: "Champs-\u00c9lys\u00e9es",
+        summary: "Golden-hour city panorama",
+        description:
+          "Monumental architecture and a rooftop panorama across twelve radiating avenues.",
+        reason: "The best late-day perspective on the city\u2019s grand urban history.",
+      },
+      coulee: {
+        name: "Coul\u00e9e Verte Ren\u00e9-Dumont",
+        area: "Bastille",
+        summary: "A garden trail above the street",
+        description: "An elevated garden trail threading above workshops and quiet courtyards.",
+        reason: "An easy, rewarding walk that shows you the city from a different level.",
+      },
+      seine: {
+        name: "Seine Riverside Cycle",
+        area: "Rive Gauche",
+        summary: "A gentle ride through the heart of Paris",
+        description: "A protected riverside ride connecting major landmarks without city traffic.",
+        reason: "Fits your moderate activity level and links several saved places efficiently.",
+      },
+      montmartre: {
+        name: "Montmartre Steps Walk",
+        area: "18th arrondissement",
+        summary: "Winding lanes with a view",
+        description: "A winding climb through steep lanes, pocket gardens, and artists\u2019 squares.",
+        reason: "A physical challenge with a memorable view as the payoff.",
+      },
+    },
+  },
   serverCodes: {
     trip_not_configured: "Trip planning is not configured.",
     assistant_not_configured: "The AI assistant is not configured.",

@@ -35,7 +35,7 @@ export function DestinationDetailsPage() {
             <h1 dir="auto">{selected.name}</h1>
             <div className="destination-stats">
               <span>
-                <b dir="ltr">{selected.duration}</b>{text.destination.suggestedVisit}
+                <b>{text.workspace.duration(selected.duration)}</b>{text.destination.suggestedVisit}
               </span>
               <span>
                 <b dir="ltr">{selected.time}</b>{text.destination.suggestedArrival}

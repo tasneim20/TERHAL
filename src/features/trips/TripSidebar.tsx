@@ -68,7 +68,7 @@ export function TripSidebar({ open }: { open: boolean }) {
                   <strong>{spot.name}</strong>
                   <p>
                     {dayOf(spot.id) ? `${text.workspace.dayNumber(dayOf(spot.id))} · ` : ""}
-                    <span dir="ltr">{spot.time} · {spot.duration}</span>
+                    <span><span dir="ltr">{spot.time}</span> · {text.workspace.duration(spot.duration)}</span>
                   </p>
                 </div>
                 <Icon name="arrow" size={15} />

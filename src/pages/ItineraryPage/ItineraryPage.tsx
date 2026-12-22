@@ -110,7 +110,7 @@ export function ItineraryPage() {
                     </span>
                     <h3 dir="auto">{spot.name}</h3>
                     <p dir="auto">{spot.summary ?? spot.description}</p>
-                    <small dir="ltr">{spot.duration}</small>
+                    <small>{text.workspace.duration(spot.duration)}</small>
                   </div>
                   {editing ? (
                     <div className="stop-reorder col-span-full flex flex-wrap gap-2 px-2 pb-2">

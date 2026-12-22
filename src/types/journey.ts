@@ -6,7 +6,8 @@ export interface Spot {
   name: string;
   area: string;
   time: string;
-  duration: string;
+  /** Recommended visit length, in minutes. */
+  duration: number;
   description: string;
   reason: string;
   /** Shorter itinerary text. Falls back to `description`. */

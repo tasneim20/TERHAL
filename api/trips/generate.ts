@@ -55,14 +55,6 @@ function formatTime(value: unknown) {
   return `${hour % 12 || 12}:${match[2]} ${hour < 12 ? "AM" : "PM"}`;
 }
 
-function formatDuration(value: unknown) {
-  const minutes = Math.min(720, Math.max(15, Math.round(Number(value)) || 60));
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (!hours) return `${rest} min`;
-  return rest ? `${hours} hr ${rest}` : `${hours} hr`;
-}
-
 type RawStop = Record<string, unknown>;
 type PlacedSpot = Omit<Spot, "x" | "y"> & { lat: number; lng: number };
 
@@ -80,7 +72,7 @@ function readStop(raw: RawStop, id: string): PlacedSpot | undefined {
     lng,
     layer: LAYERS.find((layer) => layer === raw.layer) ?? "activity",
     area: cleanText(raw.area, 80),
-    duration: formatDuration(raw.minutes),
+    duration: Math.min(720, Math.max(15, Math.round(Number(raw.minutes)) || 60)),
     description: cleanText(raw.description, 400),
     reason: cleanText(raw.reason, 400),
     tip: cleanText(raw.tip, 400) || undefined,

@@ -42,7 +42,7 @@ export function MapStopCard() {
                 </span>
               </div>
               <div className="spot-actions">
-                <span><span dir="ltr">{selected.duration}</span> {text.workspace.recommended}</span>
+                <span>{text.workspace.duration(selected.duration)} {text.workspace.recommended}</span>
                 <button onClick={() => changePage("destination", selected)}>
                   {text.workspace.exploreDetails} <Icon name="arrow" size={14} />
                 </button>
