@@ -24,8 +24,15 @@ or misspelled key fails `tsc` instead of leaving a blank space on screen.
 Values are plain strings, or small functions when a line needs a number, a name
 or an Arabic plural, for example `text.trips.places(3)`.
 
-A visitor starts in the language their browser asks for, and the switch in the
-header saves the choice in `localStorage`. The provider sets `lang` and `dir` on
+Every address names its language: `#/ar/workspace`, `#/en/trips`. A link
+someone shares therefore opens in the language they were reading, whatever the
+reader's own browser asks for, and the switch in the header rewrites the
+address rather than only the page.
+
+A visitor who arrives without a language in the address — at `#/`, or by an
+older link such as `#/trips` — keeps the page they asked for and gains their
+saved choice, else their browser's language. That choice is saved in
+`localStorage`. The provider sets `lang` and `dir` on
 the document, so the whole page mirrors in Arabic. Layout uses logical CSS
 properties (`margin-inline-start`, `inset-inline-end`) rather than left and
 right, and clock times keep `dir="ltr"` so `9:00 AM` is not reordered.

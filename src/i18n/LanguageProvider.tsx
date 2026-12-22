@@ -1,4 +1,6 @@
-import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useEffect, useMemo, type ReactNode } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { swapLanguage } from "@/routes/paths";
 import { ar } from "./ar";
 import { en, type Dictionary } from "./en";
 
@@ -19,12 +21,12 @@ export interface LanguageState {
 
 export const LanguageContext = createContext<LanguageState | null>(null);
 
-function isLanguage(value: unknown): value is Language {
+export function isLanguage(value: unknown): value is Language {
   return languages.includes(value as Language);
 }
 
 /** The saved choice, else the first browser language we speak, else English. */
-function initialLanguage(): Language {
+export function initialLanguage(): Language {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (isLanguage(saved)) return saved;
@@ -39,9 +41,20 @@ function initialLanguage(): Language {
   return "en";
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setStoredLanguage] = useState<Language>(initialLanguage);
+export function LanguageProvider({ language, children }: { language: Language; children: ReactNode }) {
+  const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   const dir: LanguageState["dir"] = language === "ar" ? "rtl" : "ltr";
+
+  // The address names the language, so the choice survives a shared link.
+  // Storage only answers for a visitor who arrives without one.
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, language);
+    } catch {
+      // The address still carries the language.
+    }
+  }, [language]);
 
   // The document carries the language, so the browser picks fonts, hyphenation
   // and direction for everything, including text we did not wrap ourselves.
@@ -50,14 +63,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.documentElement.dir = dir;
   }, [language, dir]);
 
-  const setLanguage = useCallback((next: Language) => {
-    setStoredLanguage(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // The choice still holds for this tab.
-    }
-  }, []);
+  const setLanguage = useCallback(
+    (next: Language) => navigate(swapLanguage(pathname, next) + search, { replace: true }),
+    [navigate, pathname, search],
+  );
 
   const value = useMemo(
     () => ({ language, setLanguage, text: dictionaries[language], dir }),

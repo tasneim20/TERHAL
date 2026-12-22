@@ -1,20 +1,31 @@
-import { createHashRouter, Navigate } from "react-router";
+import { createHashRouter } from "react-router";
+import { LanguageHome, LanguageLayout } from "@/layouts/LanguageLayout";
 import { RootLayout } from "@/layouts/RootLayout";
 import { LandingPage } from "@/pages/LandingPage/LandingPage";
 import { paths } from "./paths";
+
+const page = (load: () => Promise<Record<string, React.ComponentType>>, name: string) => async () => ({
+  Component: (await load())[name],
+});
 
 export const router = createHashRouter([
   {
     Component: RootLayout,
     children: [
-      { index: true, Component: LandingPage },
-      { path: "/home", element: <Navigate to={paths.home} replace /> },
-      { path: paths.onboarding, lazy: async () => ({ Component: (await import("@/pages/OnboardingPage/OnboardingPage")).OnboardingPage }) },
-      { path: paths.trips, lazy: async () => ({ Component: (await import("@/pages/TripsPage/TripsPage")).TripsPage }) },
-      { path: paths.workspace, lazy: async () => ({ Component: (await import("@/pages/WorkspacePage/WorkspacePage")).WorkspacePage }) },
-      { path: `${paths.destination}/:destinationId?`, lazy: async () => ({ Component: (await import("@/pages/DestinationDetailsPage/DestinationDetailsPage")).DestinationDetailsPage }) },
-      { path: paths.itinerary, lazy: async () => ({ Component: (await import("@/pages/ItineraryPage/ItineraryPage")).ItineraryPage }) },
-      { path: "*", element: <Navigate to={paths.home} replace /> },
+      { index: true, Component: LanguageHome },
+      {
+        path: ":language",
+        Component: LanguageLayout,
+        children: [
+          { index: true, Component: LandingPage },
+          { path: paths.onboarding.slice(1), lazy: page(() => import("@/pages/OnboardingPage/OnboardingPage"), "OnboardingPage") },
+          { path: paths.trips.slice(1), lazy: page(() => import("@/pages/TripsPage/TripsPage"), "TripsPage") },
+          { path: paths.workspace.slice(1), lazy: page(() => import("@/pages/WorkspacePage/WorkspacePage"), "WorkspacePage") },
+          { path: `${paths.destination.slice(1)}/:destinationId?`, lazy: page(() => import("@/pages/DestinationDetailsPage/DestinationDetailsPage"), "DestinationDetailsPage") },
+          { path: paths.itinerary.slice(1), lazy: page(() => import("@/pages/ItineraryPage/ItineraryPage"), "ItineraryPage") },
+          { path: "*", Component: LanguageHome },
+        ],
+      },
     ],
   },
 ]);
