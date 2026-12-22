@@ -2,6 +2,9 @@ import L from "leaflet";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { Spot } from "@/types/journey";
 
+/** The route reads as one line whatever layer is open, so it keeps its own colour. */
+const ROUTE_COLOR = "#8C1D18";
+
 const MIN_ZOOM = 3;
 const MAX_ZOOM = 18;
 
@@ -105,7 +108,7 @@ export function useStreetMap({
     if (stops.length > 1) {
       L.polyline(
         stops.map(({ lat, lng }) => [lat, lng] as L.LatLngTuple),
-        { color, weight: 2, opacity: 0.8, dashArray: "4 6" },
+        { color: ROUTE_COLOR, weight: 3, opacity: 0.9, dashArray: "5 7", lineCap: "round" },
       ).addTo(group);
     }
     stops.forEach((spot, index) => {
