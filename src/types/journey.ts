@@ -6,17 +6,15 @@ export interface Spot {
   name: string;
   area: string;
   time: string;
-  duration: string;
+  /** Recommended visit length, in minutes. */
+  duration: number;
   description: string;
   reason: string;
   /** Shorter itinerary text. Falls back to `description`. */
   summary?: string;
   tip?: string;
-  /** Position on the illustrated map, in percent. */
-  x: number;
-  y: number;
-  lat?: number;
-  lng?: number;
+  lat: number;
+  lng: number;
 }
 
 export interface TripDay {
@@ -26,6 +24,8 @@ export interface TripDay {
 
 export interface Trip {
   source: "sample" | "ai";
+  /** The language its own words are in. Trips saved before this carry none. */
+  language?: string;
   city: string;
   country: string;
   note: string;
@@ -39,6 +39,8 @@ export type Pace = "relaxed" | "balanced" | "full";
 
 export interface TripRequest {
   destination: string;
+  /** The language the trip is written in: "en" or "ar". */
+  language: string;
   days: number;
   pace: Pace;
   startDate?: string;

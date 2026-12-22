@@ -1,177 +1,43 @@
-import type { Trip } from "@/types/journey";
+import type { Dictionary } from "@/i18n/en";
+import type { Layer, Spot, Trip } from "@/types/journey";
 
-export const sampleTrip: Trip = {
-  source: "sample",
-  city: "Paris",
-  country: "France",
-  note: "Late starts, no rushed museums, and time to wander.",
-  startDate: "2026-05-14",
-  days: [
-    { title: "Old Paris, new flavors", spotIds: ["boulangerie", "sainte", "market", "carnavalet"] },
-    { title: "Green paths & village streets", spotIds: ["buttes", "canal", "seine"] },
-    { title: "Grand views, unhurried", spotIds: ["lux", "montmartre", "arc"] },
-  ],
-  // "wine" and "coulée" are optional extras, not scheduled by default.
-  spots: [
-    {
-      id: "boulangerie",
-      layer: "food",
-      name: "Du Pain et des Idées",
-      area: "Canal Saint-Martin",
-      time: "9:00 AM",
-      duration: "45 min",
-      description:
-        "A storied neighborhood bakery known for its escargot pastries and warm, tiled interior.",
-      reason: "Matches your love for local craft, quiet mornings, and authentic food.",
-      summary: "A slow pastry breakfast by the canal",
-      x: 62,
-      y: 34,
-    },
-    {
-      id: "market",
-      layer: "food",
-      name: "Marché des Enfants Rouges",
-      area: "Le Marais",
-      time: "12:20 PM",
-      duration: "1 hr 15",
-      description:
-        "Paris’s oldest covered market, filled with small counters and global flavors.",
-      reason: "A lively local stop with the variety and spontaneity you asked for.",
-      summary: "Choose lunch from Paris’s oldest market",
-      x: 51,
-      y: 48,
-    },
-    {
-      id: "wine",
-      layer: "food",
-      name: "Le Baron Rouge",
-      area: "Aligre",
-      time: "6:30 PM",
-      duration: "1 hr",
-      description: "A convivial standing wine bar where Parisians gather over seasonal plates.",
-      reason: "Relaxed, social, and delightfully unpolished—the local evening you described.",
-      x: 72,
-      y: 63,
-    },
-    {
-      id: "buttes",
-      layer: "nature",
-      name: "Parc des Buttes-Chaumont",
-      area: "19th arrondissement",
-      time: "8:30 AM",
-      duration: "1 hr 30",
-      description: "Dramatic cliffs, a lake, and hillside paths with unexpected city views.",
-      reason: "A scenic walk with enough elevation to feel like a genuine escape.",
-      summary: "Clifftop paths and morning views",
-      x: 72,
-      y: 24,
-    },
-    {
-      id: "canal",
-      layer: "nature",
-      name: "Canal Saint-Martin",
-      area: "10th arrondissement",
-      time: "11:00 AM",
-      duration: "1 hr",
-      description: "Tree-lined water, iron footbridges, and slow neighborhood life.",
-      reason: "A gentle reset between active stops, with plenty of café options nearby.",
-      summary: "A tree-lined neighborhood walk",
-      x: 59,
-      y: 41,
-    },
-    {
-      id: "lux",
-      layer: "nature",
-      name: "Jardin du Luxembourg",
-      area: "Latin Quarter",
-      time: "9:30 AM",
-      duration: "1 hr",
-      description:
-        "Formal gardens, shaded promenades, and classic green chairs around the basin.",
-      reason: "A calm, beautiful pause close to your historic route.",
-      summary: "Coffee and a garden wander",
-      x: 43,
-      y: 71,
-    },
-    {
-      id: "sainte",
-      layer: "history",
-      name: "Sainte-Chapelle",
-      area: "Île de la Cité",
-      time: "10:30 AM",
-      duration: "1 hr",
-      description:
-        "A Gothic jewel where fifteen soaring stained-glass windows tell a vivid story.",
-      reason: "A concentrated cultural experience that rewards a short, focused visit.",
-      summary: "Stained glass and Gothic stories",
-      x: 45,
-      y: 56,
-    },
-    {
-      id: "carnavalet",
-      layer: "history",
-      name: "Musée Carnavalet",
-      area: "Le Marais",
-      time: "3:00 PM",
-      duration: "1 hr 30",
-      description:
-        "The story of Paris told through intimate rooms, objects, and hidden courtyards.",
-      reason: "You wanted local history without spending half a day in a huge museum.",
-      summary: "The intimate story of Paris",
-      x: 57,
-      y: 48,
-    },
-    {
-      id: "arc",
-      layer: "history",
-      name: "Arc de Triomphe",
-      area: "Champs-Élysées",
-      time: "5:00 PM",
-      duration: "1 hr",
-      description:
-        "Monumental architecture and a rooftop panorama across twelve radiating avenues.",
-      reason: "The best late-day perspective on the city’s grand urban history.",
-      summary: "Golden-hour city panorama",
-      x: 24,
-      y: 39,
-    },
-    {
-      id: "coulée",
-      layer: "activity",
-      name: "Coulée Verte René-Dumont",
-      area: "Bastille",
-      time: "8:00 AM",
-      duration: "1 hr 15",
-      description: "An elevated garden trail threading above workshops and quiet courtyards.",
-      reason: "An easy, rewarding walk that shows you the city from a different level.",
-      x: 70,
-      y: 59,
-    },
-    {
-      id: "seine",
-      layer: "activity",
-      name: "Seine Riverside Cycle",
-      area: "Rive Gauche",
-      time: "2:00 PM",
-      duration: "1 hr 45",
-      description: "A protected riverside ride connecting major landmarks without city traffic.",
-      reason: "Fits your moderate activity level and links several saved places efficiently.",
-      summary: "A gentle ride through the heart of Paris",
-      x: 45,
-      y: 64,
-    },
-    {
-      id: "montmartre",
-      layer: "activity",
-      name: "Montmartre Steps Walk",
-      area: "18th arrondissement",
-      time: "2:00 PM",
-      duration: "1 hr 20",
-      description: "A winding climb through steep lanes, pocket gardens, and artists’ squares.",
-      reason: "A physical challenge with a memorable view as the payoff.",
-      summary: "Winding lanes with a view",
-      x: 39,
-      y: 20,
-    },
-  ],
-};
+type SampleId = keyof Dictionary["sample"]["spots"];
+
+/** Where each sample stop sits and when, apart from its wording. */
+const layout: { id: SampleId; layer: Layer; time: string; duration: number; lat: number; lng: number }[] =
+  [
+    { id: "boulangerie", layer: "food", time: "9:00 AM", duration: 45, lat: 48.8697, lng: 2.3627 },
+    { id: "market", layer: "food", time: "12:20 PM", duration: 75, lat: 48.8629, lng: 2.3626 },
+    { id: "wine", layer: "food", time: "6:30 PM", duration: 60, lat: 48.8505, lng: 2.3747 },
+    { id: "buttes", layer: "nature", time: "8:30 AM", duration: 90, lat: 48.8809, lng: 2.3828 },
+    { id: "canal", layer: "nature", time: "11:00 AM", duration: 60, lat: 48.8709, lng: 2.3654 },
+    { id: "lux", layer: "nature", time: "9:30 AM", duration: 60, lat: 48.8462, lng: 2.3372 },
+    { id: "sainte", layer: "history", time: "10:30 AM", duration: 60, lat: 48.8554, lng: 2.345 },
+    { id: "carnavalet", layer: "history", time: "3:00 PM", duration: 90, lat: 48.8575, lng: 2.3628 },
+    { id: "arc", layer: "history", time: "5:00 PM", duration: 60, lat: 48.8738, lng: 2.295 },
+    { id: "coulee", layer: "activity", time: "8:00 AM", duration: 75, lat: 48.847, lng: 2.373 },
+    { id: "seine", layer: "activity", time: "2:00 PM", duration: 105, lat: 48.8601, lng: 2.3265 },
+    { id: "montmartre", layer: "activity", time: "2:00 PM", duration: 80, lat: 48.8862, lng: 2.343 },
+  ];
+
+/** "wine" and "coulee" are optional extras, not scheduled by default. */
+const dayPlans: SampleId[][] = [
+  ["boulangerie", "sainte", "market", "carnavalet"],
+  ["buttes", "canal", "seine"],
+  ["lux", "montmartre", "arc"],
+];
+
+/** The Paris sample, written in the language the visitor is reading. */
+export function sampleTrip(text: Dictionary): Trip {
+  const { city, country, note, days, spots } = text.sample;
+  return {
+    source: "sample",
+    language: text.locale,
+    city,
+    country,
+    note,
+    startDate: "2026-05-14",
+    days: days.map((title, index) => ({ title, spotIds: dayPlans[index] })),
+    spots: layout.map(({ id, ...place }): Spot => ({ id, ...place, ...spots[id] })),
+  };
+}

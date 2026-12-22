@@ -1,10 +1,14 @@
 import type { Layer, Spot, Trip } from "../../src/types/journey";
 import { askGemini } from "../_lib/gemini.js";
-import { cleanText, createRateLimiter, send, type RequestLike, type ResponseLike } from "../_lib/http.js";
+import { cleanText, createRateLimiter, send, sendError, type RequestLike, type ResponseLike } from "../_lib/http.js";
 
 const LAYERS: Layer[] = ["food", "nature", "history", "activity"];
 const PACES = { relaxed: "3", balanced: "4", full: "5" } as const;
 const MAX_DAYS = 5;
+const LANGUAGES: Record<string, string> = {
+  en: "English",
+  ar: "Arabic",
+};
 const withinRateLimit = createRateLimiter(5);
 
 const text = { type: "string" };
@@ -51,18 +55,8 @@ function formatTime(value: unknown) {
   return `${hour % 12 || 12}:${match[2]} ${hour < 12 ? "AM" : "PM"}`;
 }
 
-function formatDuration(value: unknown) {
-  const minutes = Math.min(720, Math.max(15, Math.round(Number(value)) || 60));
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (!hours) return `${rest} min`;
-  return rest ? `${hours} hr ${rest}` : `${hours} hr`;
-}
-
 type RawStop = Record<string, unknown>;
-type PlacedSpot = Omit<Spot, "x" | "y"> & { lat: number; lng: number };
-
-function readStop(raw: RawStop, id: string): PlacedSpot | undefined {
+function readStop(raw: RawStop, id: string): Spot | undefined {
   const name = cleanText(raw?.name, 120);
   const time = formatTime(raw?.start);
   const { lat, lng } = raw ?? {};
@@ -76,32 +70,16 @@ function readStop(raw: RawStop, id: string): PlacedSpot | undefined {
     lng,
     layer: LAYERS.find((layer) => layer === raw.layer) ?? "activity",
     area: cleanText(raw.area, 80),
-    duration: formatDuration(raw.minutes),
+    duration: Math.min(720, Math.max(15, Math.round(Number(raw.minutes)) || 60)),
     description: cleanText(raw.description, 400),
     reason: cleanText(raw.reason, 400),
     tip: cleanText(raw.tip, 400) || undefined,
   };
 }
 
-/** Fits coordinates into the part of the illustrated map above the stop card, keeping proportions. */
-function placeOnMap(spots: PlacedSpot[]): Spot[] {
-  const middle = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
-  const midLat = middle(spots.map(({ lat }) => lat));
-  const midLng = middle(spots.map(({ lng }) => lng));
-  const shrink = Math.cos((midLat * Math.PI) / 180);
-  const offsets = spots.map(({ lat, lng }) => ({ dx: (lng - midLng) * shrink, dy: midLat - lat }));
-  const reach = Math.max(0.001, ...offsets.map(({ dx, dy }) => Math.max(Math.abs(dx) / 28, Math.abs(dy) / 16)));
-  const round = (value: number) => Math.round(value * 10) / 10;
-  return spots.map((spot, i) => ({
-    ...spot,
-    x: round(50 + offsets[i].dx / reach),
-    y: round(36 + offsets[i].dy / reach),
-  }));
-}
-
-export function buildTrip(raw: any, dayCount: number, startDate?: string): Trip | undefined {
+export function buildTrip(raw: any, dayCount: number, language: string, startDate?: string): Trip | undefined {
   if (!Array.isArray(raw?.days)) return undefined;
-  const placed: PlacedSpot[] = [];
+  const placed: Spot[] = [];
   const seen = new Set<string>();
   const days: Trip["days"] = [];
   for (const rawDay of raw.days.slice(0, dayCount)) {
@@ -120,21 +98,22 @@ export function buildTrip(raw: any, dayCount: number, startDate?: string): Trip 
   if (!city || days.length !== dayCount) return undefined;
   return {
     source: "ai",
+    language,
     city,
     country: cleanText(raw.country, 80),
     note: cleanText(raw.note, 300),
     ...(startDate && { startDate }),
     days,
-    spots: placeOnMap(placed),
+    spots: placed,
   };
 }
 
 export default async function handler(req: RequestLike, res: ResponseLike) {
   res.setHeader?.("Cache-Control", "no-store");
-  if (req.method !== "POST") return send(res, 405, { error: "Method not allowed." });
+  if (req.method !== "POST") return sendError(res, 405, "method_not_allowed", "Method not allowed.");
 
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return send(res, 503, { error: "Trip planning is not configured." });
+  if (!key) return sendError(res, 503, "trip_not_configured", "Trip planning is not configured.");
 
   const body = req.body as Record<string, unknown> | undefined;
   const destination = cleanText(body?.destination, 80);
@@ -144,18 +123,20 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
     .slice(0, 8).map((item) => cleanText(item, 60)).filter(Boolean);
   const description = cleanText(body?.description, 1_000);
   const startDate = cleanText(body?.startDate, 10);
-  if (!destination) return send(res, 400, { error: "Tell us where you would like to go." });
+  if (!destination) return sendError(res, 400, "missing_destination", "Tell us where you would like to go.");
   if (!Number.isInteger(days) || days < 1 || days > MAX_DAYS) {
-    return send(res, 400, { error: `Choose a trip of 1 to ${MAX_DAYS} days.` });
+    return sendError(res, 400, "bad_days", `Choose a trip of 1 to ${MAX_DAYS} days.`);
   }
   if (startDate && (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || Number.isNaN(Date.parse(startDate)))) {
-    return send(res, 400, { error: "Choose a valid start date." });
+    return sendError(res, 400, "bad_date", "Choose a valid start date.");
   }
   if (!withinRateLimit(req)) {
-    return send(res, 429, { error: "Please wait a few minutes before planning another trip." });
+    return sendError(res, 429, "trip_rate_limited", "Please wait a few minutes before planning another trip.");
   }
 
   const stopsPerDay = PACES[pace as keyof typeof PACES] ?? PACES.balanced;
+  const languageCode = cleanText(body?.language, 5) in LANGUAGES ? cleanText(body?.language, 5) : "en";
+  const language = LANGUAGES[languageCode];
   try {
     const reply = await askGemini(key, {
       systemInstruction: [
@@ -164,7 +145,10 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
         "Group each day geographically, order stops by start time, and leave realistic travel time and meal breaks between them.",
         "Layers: food (eating and markets), nature (parks, water, views), history (culture, museums, architecture), activity (walks, sports, hands-on).",
         "Favor the traveler's interests, but always respect dietary, budget, religious and accessibility needs they mention.",
-        "Write in the language of the traveler's own description; use English when there is none.",
+        `Write every line you compose in ${language}, whatever language the traveler's own description uses.`,
+        language === "Arabic"
+          ? "Give the city, the country, and each place and area its common Arabic name, then its local name in brackets, for example \u0645\u0637\u0639\u0645 \u0647\u0627\u0634\u0645 (Hashem Restaurant). Leave the brackets out only when the local name is already the Arabic one."
+          : "Give each place and area the name it is commonly known by.",
         "If the destination is a country or region, choose one city in it. If it is not a real place, set recognized to false and return no days.",
         "Do not claim live prices, availability or opening hours.",
       ].join(" "),
@@ -183,13 +167,13 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
     });
     const raw = JSON.parse(reply);
     if (raw?.recognized === false) {
-      return send(res, 422, { error: "We couldn’t find that destination. Try a city name." });
+      return sendError(res, 422, "unknown_destination", "We couldn’t find that destination. Try a city name.");
     }
-    const trip = buildTrip(raw, days, startDate);
+    const trip = buildTrip(raw, days, languageCode, startDate);
     if (!trip) throw new Error("Gemini returned an incomplete trip");
     return send(res, 200, { trip });
   } catch (error) {
     console.error("Trip generation failed", error);
-    return send(res, 502, { error: "We couldn’t build your trip right now. Please try again." });
+    return sendError(res, 502, "trip_failed", "We couldn’t build your trip right now. Please try again.");
   }
 }

@@ -1,5 +1,6 @@
 import { Icon } from "@/components/ui/Icon";
 import { useJourney } from "@/hooks/useJourney";
+import { useLanguage } from "@/hooks/useLanguage";
 import { apiConfigured } from "@/services/api";
 import type { Layer } from "@/types/journey";
 import { useAssistant } from "./useAssistant";
@@ -25,39 +26,40 @@ function AssistantText({ text }: { text: string }) {
 
 export function ChatPanel({ open, onClose, onLayer }: { open: boolean; onClose: () => void; onLayer: (layer: Layer) => void }) {
   const { trip, selected } = useJourney();
+  const { text } = useLanguage();
   const { messages, value, setValue, status, pending, send } = useAssistant(trip, selected);
   return (
-    <aside id="workspace-companion" className={`workspace-chat ${open ? "open" : ""}`} hidden={!open} aria-label="TERHAL companion">
+    <aside id="workspace-companion" className={`workspace-chat ${open ? "open" : ""}`} hidden={!open} aria-label={text.companion.label}>
       <header>
         <div className="assistant-avatar">
           <Icon name="spark" size={16} />
         </div>
         <div>
-          <strong>Terhal companion</strong>
+          <strong>{text.companion.name}</strong>
           <span>
-            <i /> {apiConfigured ? "Assistant service" : "Preview · no live AI"}
+            <i /> {apiConfigured ? text.companion.service : text.companion.preview}
           </span>
         </div>
-        <button onClick={onClose} aria-label="Close companion">
+        <button onClick={onClose} aria-label={text.companion.close}>
           <Icon name="close" size={17} />
         </button>
       </header>
       <div className="workspace-messages" aria-live="polite">
         <div className="bubble ai">
           {apiConfigured
-            ? "Ask about your selected layer or destination."
-            : "Explore the route on the map. The shortcuts below switch your map layer without using AI."}
+            ? text.companion.introLive
+            : text.companion.introPreview}
         </div>
         {messages.map((message, i) => (
           <div className={`bubble ${message.author}`} key={i}>
             {message.author === "ai" ? <AssistantText text={message.text} /> : message.text}
           </div>
         ))}
-        {(pending || status) && <p role="status" className="text-sm text-(--indigo)">{pending ? "Waiting for a reply…" : status}</p>}
+        {(pending || status) && <p role="status" className="text-sm text-(--indigo)">{pending ? text.companion.waiting : status}</p>}
       </div>
       <div className="suggested-prompts">
-        <button onClick={() => onLayer("food")}>More local food</button>
-        <button onClick={() => onLayer("history")}>Prefer history</button>
+        <button onClick={() => onLayer("food")}>{text.companion.moreFood}</button>
+        <button onClick={() => onLayer("history")}>{text.companion.preferHistory}</button>
       </div>
       <form className="workspace-composer" onSubmit={(event) => { event.preventDefault(); void send(value); }}>
         <input
@@ -65,10 +67,10 @@ export function ChatPanel({ open, onClose, onLayer }: { open: boolean; onClose: 
           onChange={(e) => setValue(e.target.value)}
           maxLength={1000}
           disabled={!apiConfigured || pending}
-          aria-label="Message the TERHAL companion"
-          placeholder={apiConfigured ? "Adjust your journey…" : "Live assistant unavailable"}
+          aria-label={text.companion.composerLabel}
+          placeholder={apiConfigured ? text.companion.composerPlaceholder : text.companion.unavailable}
         />
-        <button type="submit" disabled={!apiConfigured || pending || !value.trim()} aria-label="Send message">
+        <button type="submit" disabled={!apiConfigured || pending || !value.trim()} aria-label={text.companion.send}>
           <Icon name="send" size={16} />
         </button>
       </form>
