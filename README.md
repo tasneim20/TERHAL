@@ -14,6 +14,65 @@ Without configuration, the Paris sample trip runs as a local preview without liv
 
 Images are stored with Git LFS. Run `git lfs pull` after cloning, and enable Git LFS in the Vercel project settings, or the Paris photo falls back to simple artwork.
 
+## The map
+
+The workspace shows a real street map, drawn by [Leaflet](https://leafletjs.com)
+over OpenStreetMap tiles. Gemini returns a latitude and longitude for every
+stop, and the map places them where they actually are: the trip's own stops are
+pins, numbered in visiting order and joined by the route between them.
+
+Only the open layer is drawn, and opening a layer frames its stops, leaving room
+at the top for the controls and at the bottom for the stop card. That room is
+measured against the map, so a short map on a phone still has space for the
+stops themselves.
+
+OpenStreetMap asks for attribution, which Leaflet renders in the corner, on the
+reading side. Tiles come from `tile.openstreetmap.org`, which needs no key.
+
+## Arabic and English
+
+The interface is bilingual. `src/i18n/` holds one dictionary per language:
+`en.ts` is the English wording and the shape every language must match, and
+`ar.ts` is the Arabic one. Because `ar` is typed as that same shape, a missing
+or misspelled key fails `tsc` instead of leaving a blank space on screen.
+
+Values are plain strings, or small functions when a line needs a number, a name
+or an Arabic plural, for example `text.trips.places(3)`.
+
+Every address names its language: `/ar/workspace`, `/en/trips`. A link
+someone shares therefore opens in the language they were reading, whatever the
+reader's own browser asks for, and the switch in the header rewrites the
+address rather than only the page.
+
+A visitor who arrives without a language in the address — at `/`, or by an
+older link such as `/trips` — keeps the page they asked for and gains their
+saved choice, else their browser's language. That choice is saved in
+`localStorage`.
+
+Addresses are plain paths, with no `#`. The app therefore needs the host to
+answer any path with `index.html`; `vercel.json` carries that rewrite, and it
+leaves `/api` alone so the functions still run. An address made while the app
+lived behind a `#` is read once at startup and becomes a plain path, so links
+already sent still land on their page. The provider sets `lang` and `dir` on
+the document, so the whole page mirrors in Arabic. Layout uses logical CSS
+properties (`margin-inline-start`, `inset-inline-end`) rather than left and
+right, and clock times keep `dir="ltr"` so `9:00 AM` is not reordered.
+
+The Paris sample is ours to word, so it lives in the dictionaries too and
+follows the reader: switching language rewords it in place. A trip the
+traveler planned keeps the words it came back with.
+
+Visit lengths are stored as minutes, not as `1 hr 15`, so each language words
+them itself. Clock times stay in one format, because the schedule sorts by them.
+
+Trip content is not part of the dictionaries: places, day titles and companion
+replies come from Gemini in the language the traveler wrote in, and are rendered
+with `dir="auto"`. The API answers a failure with a `code`, which the browser
+turns into a sentence in the reader's language.
+
+To add a language, copy `ar.ts`, translate the values, and register it in
+`src/i18n/LanguageProvider.tsx`.
+
 ## Frontend structure
 
 - `src/pages/` contains the existing Landing, Onboarding, Trips, Workspace, Destination Details, and Itinerary screens.

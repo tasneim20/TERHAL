@@ -1,6 +1,7 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { togglePlanStop, type Plan } from "@/features/itinerary/schedule";
 import { sampleTrip } from "@/features/trips/sampleTrip";
+import { useLanguage } from "@/hooks/useLanguage";
 import {
   loadLibrary,
   MAX_SAVED_TRIPS,
@@ -9,6 +10,7 @@ import {
   type SavedTrip,
   type TripLibrary,
 } from "@/features/trips/tripStorage";
+import type { Dictionary } from "@/i18n/en";
 import type { Layer, Spot, Trip } from "@/types/journey";
 
 interface JourneyState {
@@ -43,14 +45,28 @@ function newSavedTrip(trip: Trip, selectedId = trip.days[0].spotIds[0]): SavedTr
 }
 
 /** The Paris sample, so a first visit has a trip to explore. */
-function sampleLibrary(): TripLibrary {
-  const sample = newSavedTrip(sampleTrip, "market");
+function sampleLibrary(text: Dictionary): TripLibrary {
+  const sample = newSavedTrip(sampleTrip(text), "market");
   return { trips: [sample], currentId: sample.id };
 }
 
 export function JourneyProvider({ children }: { children: ReactNode }) {
-  const [library, setLibrary] = useState(() => loadLibrary() ?? sampleLibrary());
+  const { text } = useLanguage();
+  const [library, setLibrary] = useState(() => loadLibrary() ?? sampleLibrary(text));
   useEffect(() => saveLibrary(library), [library]);
+
+  // The sample is ours to word, so it follows the reader rather than staying
+  // in the language it was first seen in. A planned trip keeps its own words.
+  useEffect(() => {
+    setLibrary((state) => {
+      const translated = state.trips.map((saved) =>
+        saved.trip.source === "sample" ? { ...saved, trip: sampleTrip(text) } : saved,
+      );
+      return translated.some((saved, i) => saved !== state.trips[i])
+        ? { ...state, trips: translated }
+        : state;
+    });
+  }, [text]);
 
   const { trips, currentId } = library;
   const current = useMemo(
@@ -95,10 +111,10 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
     setLibrary((state) => {
       const trips = state.trips.filter((saved) => saved.id !== id);
       // Removing the last trip leaves the sample, so there is always a trip to open.
-      if (!trips.length) return sampleLibrary();
+      if (!trips.length) return sampleLibrary(text);
       return { trips, currentId: state.currentId === id ? trips[0].id : state.currentId };
     });
-  }, []);
+  }, [text]);
 
   const setSelected = useCallback(
     (spot: Spot) => {
