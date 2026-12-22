@@ -46,7 +46,9 @@ function isSpot(value: Partial<Spot> | null): value is Spot {
       value!.description,
       value!.reason,
     ].every((item) => typeof item === "string") &&
-    [value!.x, value!.y, value!.duration].every(Number.isFinite)
+    [value!.lat, value!.lng, value!.duration].every(Number.isFinite) &&
+    Math.abs(value!.lat!) <= 90 &&
+    Math.abs(value!.lng!) <= 180
   );
 }
 

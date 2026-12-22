@@ -164,6 +164,7 @@ export const ar: Dictionary = {
       if (rest === 30) return `${hourly} ونصف`;
       return `${hourly} و${rest} دقيقة`;
     },
+    mapLabel: (layer: string, city: string) => `خريطة شوارع لمحطات ${layer} في ${city}. اسحب للتنقل، أو استخدم أزرار التقريب.`,
     mapLookup: "ابحث على الخريطة",
     exploreDetails: "تفاصيل أكثر",
     whyItFits: "لماذا تناسبك",

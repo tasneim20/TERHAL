@@ -13,11 +13,8 @@ export interface Spot {
   /** Shorter itinerary text. Falls back to `description`. */
   summary?: string;
   tip?: string;
-  /** Position on the illustrated map, in percent. */
-  x: number;
-  y: number;
-  lat?: number;
-  lng?: number;
+  lat: number;
+  lng: number;
 }
 
 export interface TripDay {

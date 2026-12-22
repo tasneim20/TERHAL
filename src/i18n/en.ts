@@ -159,6 +159,7 @@ export const en = {
       if (!hours) return `${rest} min`;
       return rest ? `${hours} hr ${rest}` : `${hours} hr`;
     },
+    mapLabel: (layer: string, city: string) => `Street map of ${layer.toLowerCase()} stops in ${city}. Drag to pan, or use the zoom controls.`,
     mapLookup: "Map lookup",
     exploreDetails: "Explore details",
     whyItFits: "Why it fits you",
