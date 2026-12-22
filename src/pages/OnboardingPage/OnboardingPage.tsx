@@ -1,14 +1,17 @@
 import { Logo } from "@/components/shared/Logo";
+import { LanguageSwitch } from "@/components/shared/LanguageSwitch";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { usePageNavigation } from "@/hooks/usePageNavigation";
 import type { Pace } from "@/types/journey";
-import { quickInterests, useOnboardingPreferences } from "@/features/onboarding/useOnboardingPreferences";
+import { useOnboardingPreferences } from "@/features/onboarding/useOnboardingPreferences";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export function OnboardingPage() {
   const changePage = usePageNavigation();
+  const { text } = useLanguage();
   const {
-    live, trip, answer, setAnswer, selected, toggle, sent, setSent, canContinue, submitInterests,
+    live, trip, answer, setAnswer, selected, chosenInterests, toggle, quickInterests, sent, setSent, canContinue, submitInterests,
     destination, setDestination, days, setDays, startDate, setStartDate, pace, setPace,
     building, error, buildTrip, openCurrentTrip,
   } = useOnboardingPreferences();
@@ -18,6 +21,7 @@ export function OnboardingPage() {
     <main className="onboarding page-enter">
       <aside className="onboarding-aside">
         <Logo light />
+        <LanguageSwitch className="language-switch light" />
         <div className="aside-intro">
           <div className="ai-orbit">
             <span>
@@ -26,15 +30,15 @@ export function OnboardingPage() {
             <i />
             <b />
           </div>
-          <p className="eyebrow light">Meet your travel companion</p>
+          <p className="eyebrow light">{text.onboarding.meetCompanion}</p>
           <h1>
-            A few words.
-            <br />A world of <em>possibility.</em>
+            {text.onboarding.titleTop}
+            <br />{text.onboarding.titleBottom} <em>{text.onboarding.titleAccent}</em>
           </h1>
-          <p>Skip the forms. Just tell us what makes a trip memorable to you.</p>
+          <p>{text.onboarding.lead}</p>
         </div>
         <div className="privacy-note">
-          <Icon name="check" size={15} /> {live ? "Your answers are sent to Google Gemini to plan the trip" : "Preview · preferences stay in this tab"}
+          <Icon name="check" size={15} /> {live ? text.onboarding.privacyLive : text.onboarding.privacyPreview}
         </div>
       </aside>
 
@@ -42,16 +46,16 @@ export function OnboardingPage() {
         <header className="conversation-head">
           <div>
             <button className="back-link" onClick={() => changePage("home")}>
-              ← Back
+              {text.onboarding.back}
             </button>
-            <p>Let’s plan together</p>
+            <p>{text.onboarding.planTogether}</p>
           </div>
           <div className="progress">
-            <span>Getting to know you</span>
+            <span>{text.onboarding.gettingToKnow}</span>
             <div>
               <i style={{ width: `${step * 33}%` }} />
             </div>
-            <b>{step} of 3</b>
+            <b>{text.onboarding.stepOf(step, 3)}</b>
           </div>
         </header>
         <div className="chat-body">
@@ -61,19 +65,19 @@ export function OnboardingPage() {
             </div>
             <div className="messages">
               <div className="bubble ai">
-                Welcome to TERHAL! I’m here to create a journey that feels like yours.
+                {text.onboarding.welcome}
               </div>
               <div className="bubble ai delay">
-                What kind of experiences make you feel most alive when you travel?
+                {text.onboarding.question}
               </div>
             </div>
           </div>
           <div className="quick-grid" hidden={sent}>
             {quickInterests.map((item, i) => (
               <button
-                className={selected.includes(item) ? "selected" : ""}
-                aria-pressed={selected.includes(item)}
-                onClick={() => toggle(item)}
+                className={selected.includes(i) ? "selected" : ""}
+                aria-pressed={selected.includes(i)}
+                onClick={() => toggle(i)}
                 key={item}
               >
                 <span className={`quick-icon q${i}`}>
@@ -81,7 +85,7 @@ export function OnboardingPage() {
                 </span>
                 {item}
                 <i>
-                  {selected.includes(item) ? (
+                  {selected.includes(i) ? (
                     <Icon name="check" size={14} />
                   ) : (
                     <Icon name="plus" size={14} />
@@ -93,46 +97,44 @@ export function OnboardingPage() {
           {sent && (
             <div className="sent-sequence">
               <div className="user-bubble" dir="auto">
-                {[selected.join(" · "), answer.trim()].filter(Boolean).map((line) => <div key={line}>{line}</div>)}
+                {[chosenInterests.join(" · "), answer.trim()].filter(Boolean).map((line) => <div key={line}>{line}</div>)}
               </div>
               <div className="assistant-row">
                 <div className="assistant-avatar">
                   <Icon name="spark" />
                 </div>
                 <div className="bubble ai">
-                  {live
-                    ? "Lovely. Where are you going, and for how long?"
-                    : "Live planning isn’t connected here, so you can explore a sample trip instead."}
+                  {live ? text.onboarding.askWhere : text.onboarding.notConnected}
                 </div>
               </div>
               {live && (
                 <form id="trip-basics" className="trip-basics" onSubmit={buildTrip}>
                   <label className="wide">
-                    Destination
+                    {text.onboarding.destination}
                     <input value={destination} onChange={(e) => setDestination(e.target.value)} maxLength={80}
-                      placeholder="Istanbul, Tokyo, Amman…" dir="auto" autoFocus required disabled={building} />
+                      placeholder={text.onboarding.destinationPlaceholder} dir="auto" autoFocus required disabled={building} />
                   </label>
                   <label>
-                    Length
+                    {text.onboarding.length}
                     <select value={days} onChange={(e) => setDays(Number(e.target.value))} disabled={building}>
-                      {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} {n === 1 ? "day" : "days"}</option>)}
+                      {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{text.onboarding.days(n)}</option>)}
                     </select>
                   </label>
                   <label>
-                    Pace
+                    {text.onboarding.pace}
                     <select value={pace} onChange={(e) => setPace(e.target.value as Pace)} disabled={building}>
-                      <option value="relaxed">Relaxed</option>
-                      <option value="balanced">Balanced</option>
-                      <option value="full">Full days</option>
+                      <option value="relaxed">{text.onboarding.paceRelaxed}</option>
+                      <option value="balanced">{text.onboarding.paceBalanced}</option>
+                      <option value="full">{text.onboarding.paceFull}</option>
                     </select>
                   </label>
                   <label>
-                    Start date (optional)
+                    {text.onboarding.startDate}
                     <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} disabled={building} />
                   </label>
                 </form>
               )}
-              {building && <p role="status" className="trip-status">Building your trip. This can take up to a minute…</p>}
+              {building && <p role="status" className="trip-status">{text.onboarding.building}</p>}
               {error && <p role="alert" className="trip-status error">{error}</p>}
             </div>
           )}
@@ -143,29 +145,28 @@ export function OnboardingPage() {
             onChange={(e) => setAnswer(e.target.value)}
             maxLength={1000}
             dir="auto"
-            placeholder="Or describe your perfect day in your own words…"
-            aria-label="Your travel preferences"
+            placeholder={text.onboarding.composerPlaceholder}
+            aria-label={text.onboarding.composerLabel}
           />
-          <button type="submit" aria-label="Send">
+          <button type="submit" aria-label={text.onboarding.send}>
             <Icon name="send" />
           </button>
         </form>
         <div className="onboarding-footer">
           <p>
-            <Icon name="spark" size={13} /> TERHAL listens for your interests, pace, food
-            preferences, and available time.
+            <Icon name="spark" size={13} /> {text.onboarding.listensFor}
           </p>
           <div className="onboarding-actions">
-            {!sent && <Button onClick={() => submitInterests()} disabled={!canContinue} icon="arrow">Continue</Button>}
-            {sent && !building && <Button variant="secondary" onClick={() => setSent(false)}>Edit interests</Button>}
+            {!sent && <Button onClick={() => submitInterests()} disabled={!canContinue} icon="arrow">{text.onboarding.continue}</Button>}
+            {sent && !building && <Button variant="secondary" onClick={() => setSent(false)}>{text.onboarding.editInterests}</Button>}
             {sent && (!live || error) && !building && (
               <Button variant={live ? "secondary" : "primary"} onClick={openCurrentTrip}>
-                {trip.source === "sample" ? "Open the Paris sample" : `Back to my ${trip.city} trip`}
+                {trip.source === "sample" ? text.onboarding.openSample : text.onboarding.backToTrip(trip.city)}
               </Button>
             )}
             {sent && live && (
               <Button type="submit" form="trip-basics" disabled={building} icon="arrow">
-                {building ? "Building…" : "Build my journey"}
+                {building ? text.onboarding.buildPending : text.onboarding.build}
               </Button>
             )}
           </div>

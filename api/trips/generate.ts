@@ -1,6 +1,6 @@
 import type { Layer, Spot, Trip } from "../../src/types/journey";
 import { askGemini } from "../_lib/gemini.js";
-import { cleanText, createRateLimiter, send, type RequestLike, type ResponseLike } from "../_lib/http.js";
+import { cleanText, createRateLimiter, send, sendError, type RequestLike, type ResponseLike } from "../_lib/http.js";
 
 const LAYERS: Layer[] = ["food", "nature", "history", "activity"];
 const PACES = { relaxed: "3", balanced: "4", full: "5" } as const;
@@ -131,10 +131,10 @@ export function buildTrip(raw: any, dayCount: number, startDate?: string): Trip 
 
 export default async function handler(req: RequestLike, res: ResponseLike) {
   res.setHeader?.("Cache-Control", "no-store");
-  if (req.method !== "POST") return send(res, 405, { error: "Method not allowed." });
+  if (req.method !== "POST") return sendError(res, 405, "method_not_allowed", "Method not allowed.");
 
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return send(res, 503, { error: "Trip planning is not configured." });
+  if (!key) return sendError(res, 503, "trip_not_configured", "Trip planning is not configured.");
 
   const body = req.body as Record<string, unknown> | undefined;
   const destination = cleanText(body?.destination, 80);
@@ -144,15 +144,15 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
     .slice(0, 8).map((item) => cleanText(item, 60)).filter(Boolean);
   const description = cleanText(body?.description, 1_000);
   const startDate = cleanText(body?.startDate, 10);
-  if (!destination) return send(res, 400, { error: "Tell us where you would like to go." });
+  if (!destination) return sendError(res, 400, "missing_destination", "Tell us where you would like to go.");
   if (!Number.isInteger(days) || days < 1 || days > MAX_DAYS) {
-    return send(res, 400, { error: `Choose a trip of 1 to ${MAX_DAYS} days.` });
+    return sendError(res, 400, "bad_days", `Choose a trip of 1 to ${MAX_DAYS} days.`);
   }
   if (startDate && (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || Number.isNaN(Date.parse(startDate)))) {
-    return send(res, 400, { error: "Choose a valid start date." });
+    return sendError(res, 400, "bad_date", "Choose a valid start date.");
   }
   if (!withinRateLimit(req)) {
-    return send(res, 429, { error: "Please wait a few minutes before planning another trip." });
+    return sendError(res, 429, "trip_rate_limited", "Please wait a few minutes before planning another trip.");
   }
 
   const stopsPerDay = PACES[pace as keyof typeof PACES] ?? PACES.balanced;
@@ -183,13 +183,13 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
     });
     const raw = JSON.parse(reply);
     if (raw?.recognized === false) {
-      return send(res, 422, { error: "We couldn’t find that destination. Try a city name." });
+      return sendError(res, 422, "unknown_destination", "We couldn’t find that destination. Try a city name.");
     }
     const trip = buildTrip(raw, days, startDate);
     if (!trip) throw new Error("Gemini returned an incomplete trip");
     return send(res, 200, { trip });
   } catch (error) {
     console.error("Trip generation failed", error);
-    return send(res, 502, { error: "We couldn’t build your trip right now. Please try again." });
+    return sendError(res, 502, "trip_failed", "We couldn’t build your trip right now. Please try again.");
   }
 }

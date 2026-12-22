@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router";
 import { JourneyProvider } from "@/store/journey";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
 
 export function RootLayout() {
   const { pathname } = useLocation();
@@ -9,8 +10,10 @@ export function RootLayout() {
   }, [pathname]);
 
   return (
-    <JourneyProvider>
-      <Outlet />
-    </JourneyProvider>
+    <LanguageProvider>
+      <JourneyProvider>
+        <Outlet />
+      </JourneyProvider>
+    </LanguageProvider>
   );
 }

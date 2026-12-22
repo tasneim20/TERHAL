@@ -2,22 +2,19 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useJourney } from "@/hooks/useJourney";
 import { usePageNavigation } from "@/hooks/usePageNavigation";
 import { apiConfigured } from "@/services/api";
+import { errorMessage } from "@/services/apiError";
+import { useLanguage } from "@/hooks/useLanguage";
 import { generateTrip } from "@/services/trips";
 import type { Layer, Pace } from "@/types/journey";
 
-export const quickInterests = [
-  "Local food",
-  "Nature escapes",
-  "Hidden history",
-  "Outdoor adventures",
-  "A little of everything",
-];
-
 export function useOnboardingPreferences() {
   const { trip, startTrip, selectLayer } = useJourney();
+  const { text } = useLanguage();
+  const quickInterests = text.onboarding.interests;
   const changePage = usePageNavigation();
   const [answer, setAnswer] = useState("");
-  const [selected, setInterests] = useState(["Local food", "Nature escapes"]);
+  // Interests are held by position, so switching language keeps the choice.
+  const [selected, setInterests] = useState<number[]>([0, 1]);
   const [sent, setSent] = useState(false);
   const [destination, setDestination] = useState("");
   const [days, setDays] = useState(3);
@@ -28,9 +25,10 @@ export function useOnboardingPreferences() {
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
 
-  const toggle = (item: string) =>
-    setInterests((v) => (v.includes(item) ? v.filter((x) => x !== item) : [...v, item]));
+  const toggle = (index: number) =>
+    setInterests((v) => (v.includes(index) ? v.filter((x) => x !== index) : [...v, index]));
 
+  const chosenInterests = selected.map((index) => quickInterests[index]).filter(Boolean);
   const canContinue = Boolean(answer.trim() || selected.length);
   const submitInterests = (event?: FormEvent) => {
     event?.preventDefault();
@@ -41,7 +39,7 @@ export function useOnboardingPreferences() {
     event.preventDefault();
     if (request.current) return;
     if (!destination.trim()) {
-      setError("Tell us where you would like to go.");
+      setError(text.onboarding.missingDestination);
       return;
     }
     const controller = new AbortController();
@@ -54,14 +52,14 @@ export function useOnboardingPreferences() {
         days,
         pace,
         startDate: startDate || undefined,
-        interests: selected,
+        interests: chosenInterests,
         description: answer.trim(),
       }, controller.signal);
       if (controller.signal.aborted) return;
       startTrip(next);
       changePage("itinerary");
     } catch (cause) {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Unable to build your trip.");
+      if (!controller.signal.aborted) setError(errorMessage(cause, text));
     } finally {
       request.current = null;
       if (!controller.signal.aborted) setBuilding(false);
@@ -70,7 +68,7 @@ export function useOnboardingPreferences() {
 
   /** Opens the current trip (the Paris sample until one is generated). */
   const openCurrentTrip = () => {
-    const index = quickInterests.findIndex((interest) => selected.includes(interest));
+    const index = selected[0] ?? -1;
     if (trip.source === "sample") {
       selectLayer((["food", "nature", "history", "activity"] as Layer[])[index] ?? "food");
     }
@@ -78,7 +76,7 @@ export function useOnboardingPreferences() {
   };
 
   return {
-    live: apiConfigured, trip, answer, setAnswer, selected, toggle, sent, setSent, canContinue, submitInterests,
+    live: apiConfigured, trip, answer, setAnswer, selected, chosenInterests, toggle, quickInterests, sent, setSent, canContinue, submitInterests,
     destination, setDestination, days, setDays, startDate, setStartDate, pace, setPace,
     building, error, buildTrip, openCurrentTrip,
   };

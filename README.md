@@ -14,6 +14,30 @@ Without configuration, the Paris sample trip runs as a local preview without liv
 
 Images are stored with Git LFS. Run `git lfs pull` after cloning, and enable Git LFS in the Vercel project settings, or the Paris photo falls back to simple artwork.
 
+## Arabic and English
+
+The interface is bilingual. `src/i18n/` holds one dictionary per language:
+`en.ts` is the English wording and the shape every language must match, and
+`ar.ts` is the Arabic one. Because `ar` is typed as that same shape, a missing
+or misspelled key fails `tsc` instead of leaving a blank space on screen.
+
+Values are plain strings, or small functions when a line needs a number, a name
+or an Arabic plural, for example `text.trips.places(3)`.
+
+A visitor starts in the language their browser asks for, and the switch in the
+header saves the choice in `localStorage`. The provider sets `lang` and `dir` on
+the document, so the whole page mirrors in Arabic. Layout uses logical CSS
+properties (`margin-inline-start`, `inset-inline-end`) rather than left and
+right, and clock times keep `dir="ltr"` so `9:00 AM` is not reordered.
+
+Trip content is not part of the dictionaries: places, day titles and companion
+replies come from Gemini in the language the traveler wrote in, and are rendered
+with `dir="auto"`. The API answers a failure with a `code`, which the browser
+turns into a sentence in the reader's language.
+
+To add a language, copy `ar.ts`, translate the values, and register it in
+`src/i18n/LanguageProvider.tsx`.
+
 ## Frontend structure
 
 - `src/pages/` contains the existing Landing, Onboarding, Trips, Workspace, Destination Details, and Itinerary screens.
