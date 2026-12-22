@@ -2,13 +2,14 @@ import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useJourney } from "@/hooks/useJourney";
+import { useLanguage } from "@/hooks/useLanguage";
 import { usePageNavigation } from "@/hooks/usePageNavigation";
 import { TripPageLayout } from "@/layouts/TripPageLayout";
 import { tripDates, tripLength } from "@/features/itinerary/schedule";
 import { MAX_SAVED_TRIPS, type SavedTrip } from "@/features/trips/tripStorage";
 
-function savedOn(savedAt: number) {
-  return new Date(savedAt).toLocaleDateString("en-US", {
+function savedOn(savedAt: number, locale: string) {
+  return new Date(savedAt).toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -18,6 +19,7 @@ function savedOn(savedAt: number) {
 export function TripsPage() {
   const { trips, currentId, openTrip, renameTrip, removeTrip } = useJourney();
   const changePage = usePageNavigation();
+  const { text } = useLanguage();
   const [renaming, setRenaming] = useState("");
   const [draft, setDraft] = useState("");
   const [confirming, setConfirming] = useState("");
@@ -40,23 +42,20 @@ export function TripsPage() {
     <TripPageLayout page="trips">
       <section className="trips-head">
         <div>
-          <p className="eyebrow">Saved in this browser</p>
+          <p className="eyebrow">{text.trips.savedHere}</p>
           <h1>
-            Your trips,
+            {text.trips.titleTop}
             <br />
-            <em>all in one place.</em>
+            <em>{text.trips.titleAccent}</em>
           </h1>
-          <p className="trips-intro">
-            Every journey you plan is kept here, so you can come back to it later. Trips live in
-            this browser only, and are not synced between devices.
-          </p>
+          <p className="trips-intro">{text.trips.lead}</p>
         </div>
         <Button onClick={() => changePage("onboarding")} icon="spark">
-          Plan a new trip
+          {text.trips.planNew}
         </Button>
       </section>
 
-      <section className="trips-body" aria-label="Saved trips">
+      <section className="trips-body" aria-label={text.trips.listLabel}>
         <ul className="trip-cards">
           {trips.map((saved) => {
             const { id, trip, plan, name } = saved;
@@ -74,7 +73,7 @@ export function TripsPage() {
                         }}
                       >
                         <label>
-                          Trip name
+                          {text.trips.nameLabel}
                           <input
                             value={draft}
                             onChange={(event) => setDraft(event.target.value)}
@@ -85,10 +84,10 @@ export function TripsPage() {
                           />
                         </label>
                         <Button type="submit" variant="secondary" icon="check">
-                          Save
+                          {text.trips.save}
                         </Button>
                         <Button variant="quiet" onClick={() => setRenaming("")}>
-                          Cancel
+                          {text.trips.cancel}
                         </Button>
                       </form>
                     ) : (
@@ -96,23 +95,25 @@ export function TripsPage() {
                         <h2 dir="auto">{name || trip.city}</h2>
                         <p>
                           {name ? `${trip.city} · ` : ""}
-                          {trip.country || "Somewhere new"} · {tripLength(trip)}
+                          {trip.country || text.trips.unknownCountry} · {tripLength(trip, text)}
                         </p>
                       </>
                     )}
                   </div>
-                  {isCurrent && <span className="trip-badge">Open now</span>}
+                  {isCurrent && <span className="trip-badge">{text.trips.openNow}</span>}
                 </div>
 
                 <div className="trip-card-meta">
                   <span>
-                    <Icon name="calendar" size={15} /> {tripDates(trip) ?? "Dates open"}
+                    <Icon name="calendar" size={15} /> {tripDates(trip, text.locale) ?? text.workspace.datesOpen}
                   </span>
                   <span>
-                    <Icon name="route" size={15} /> {plan.flat().length} places
+                    <Icon name="route" size={15} /> {text.trips.places(plan.flat().length)}
                   </span>
                   <span>
-                    {trip.source === "sample" ? "Sample trip" : `Planned ${savedOn(saved.savedAt)}`}
+                    {trip.source === "sample"
+                      ? text.trips.sample
+                      : text.trips.plannedOn(savedOn(saved.savedAt, text.locale))}
                   </span>
                 </div>
 
@@ -124,11 +125,11 @@ export function TripsPage() {
                   <div
                     className="trip-card-actions"
                     role="group"
-                    aria-label={`Delete ${name || trip.city}`}
+                    aria-label={text.trips.deleteLabel(name || trip.city)}
                   >
-                    <p className="trip-confirm">Delete this trip? This cannot be undone.</p>
+                    <p className="trip-confirm">{text.trips.confirmDelete}</p>
                     <Button variant="secondary" onClick={() => setConfirming("")}>
-                      Keep it
+                      {text.trips.keep}
                     </Button>
                     <Button
                       variant="quiet"
@@ -138,16 +139,16 @@ export function TripsPage() {
                         setConfirming("");
                       }}
                     >
-                      Delete
+                      {text.trips.delete}
                     </Button>
                   </div>
                 ) : (
                   <div className="trip-card-actions">
                     <Button onClick={() => open(id)} icon="arrow">
-                      {isCurrent ? "Continue" : "Open trip"}
+                      {isCurrent ? text.trips.continue : text.trips.open}
                     </Button>
                     <Button variant="secondary" onClick={() => startRename(saved)} icon="wand">
-                      Rename
+                      {text.trips.rename}
                     </Button>
                     <Button
                       variant="quiet"
@@ -156,7 +157,7 @@ export function TripsPage() {
                         setConfirming(id);
                       }}
                     >
-                      Delete
+                      {text.trips.delete}
                     </Button>
                   </div>
                 )}
@@ -165,8 +166,7 @@ export function TripsPage() {
           })}
         </ul>
         <p className="trips-limit">
-          {trips.length} of {MAX_SAVED_TRIPS} saved. Beyond that, the oldest trip makes room for a
-          new one.
+          {text.trips.limit(trips.length, MAX_SAVED_TRIPS)}
         </p>
       </section>
     </TripPageLayout>

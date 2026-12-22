@@ -1,3 +1,4 @@
+import type { Dictionary } from "@/i18n/en";
 import type { Trip } from "@/types/journey";
 
 /** Spot ids for each day, in visiting order. */
@@ -34,30 +35,31 @@ function dayDate(trip: Trip, index: number) {
   return date;
 }
 
-function format(date: Date, options: Intl.DateTimeFormatOptions) {
-  return date.toLocaleDateString("en-US", { ...options, timeZone: "UTC" });
+function format(date: Date, locale: string, options: Intl.DateTimeFormatOptions) {
+  return date.toLocaleDateString(locale, { ...options, timeZone: "UTC" });
 }
 
 /** Weekday and date of a zero-based day, or undefined when the trip has no dates. */
-export function dayLabels(trip: Trip, index: number) {
+export function dayLabels(trip: Trip, index: number, locale: string) {
   const date = dayDate(trip, index);
   return date && {
-    weekday: format(date, { weekday: "short" }).toUpperCase(),
-    date: format(date, { month: "short", day: "numeric" }).toUpperCase(),
+    weekday: format(date, locale, { weekday: "short" }).toUpperCase(),
+    date: format(date, locale, { month: "short", day: "numeric" }).toUpperCase(),
   };
 }
 
-export function tripLength(trip: Trip) {
-  return trip.days.length === 1 ? "1 day" : `${trip.days.length} days`;
+export function tripLength(trip: Trip, text: Dictionary) {
+  return text.schedule.tripLength(trip.days.length);
 }
 
 /** For example "May 14–16", or undefined when the trip has no dates. */
-export function tripDates(trip: Trip) {
+export function tripDates(trip: Trip, locale: string) {
   const start = dayDate(trip, 0);
   const end = dayDate(trip, trip.days.length - 1);
   if (!start || !end) return undefined;
-  const first = format(start, { month: "short", day: "numeric" });
+  const first = format(start, locale, { month: "short", day: "numeric" });
   if (trip.days.length === 1) return first;
   const sameMonth = start.getUTCMonth() === end.getUTCMonth();
-  return `${first}–${format(end, sameMonth ? { day: "numeric" } : { month: "short", day: "numeric" })}`;
+  const last = format(end, locale, sameMonth ? { day: "numeric" } : { month: "short", day: "numeric" });
+  return `${first}–${last}`;
 }

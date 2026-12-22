@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { layerData } from "@/features/destinations/catalog";
 import { mapLink } from "@/utils/mapLink";
 import { useJourney } from "@/hooks/useJourney";
+import { useLanguage } from "@/hooks/useLanguage";
 import type { Layer, Spot } from "@/types/journey";
 import { useMapViewport } from "./useMapViewport";
 
@@ -21,6 +22,7 @@ export function MapCanvas({
   setZoom: (n: number) => void;
 }) {
   const { trip } = useJourney();
+  const { text } = useLanguage();
   const data = layerData[layer];
   const stops = trip.spots.filter((spot) => spot.layer === layer);
   const route = stops.map((s) => `${s.x},${s.y}`).join(" ");
@@ -34,14 +36,14 @@ export function MapCanvas({
       onPointerMove={handlePointerMove}
       onPointerUp={stopDragging}
       onPointerCancel={stopDragging}
-      aria-label={`Illustrated ${data.label} map of ${trip.city}. Drag to pan or use the zoom controls.`}
+      aria-label={`Illustrated ${text.layers[layer].label} map of ${trip.city}. Drag to pan or use the zoom controls.`}
     >
       <div className="map-topbar">
         <div className="location-pill">
-          <span className="pulse-dot" /> {[trip.city, trip.country].filter(Boolean).join(", ")} <small>Approximate map</small>
+          <span className="pulse-dot" /> {[trip.city, trip.country].filter(Boolean).join(", ")} <small>{text.workspace.approximate}</small>
         </div>
         <a href={mapLink(selected, trip)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 rounded-md bg-(--paper) px-3 text-sm font-bold text-(--indigo)">
-          <Icon name="route" size={16} /> Map lookup
+          <Icon name="route" size={16} /> {text.workspace.mapLookup}
         </a>
       </div>
       <div
@@ -74,11 +76,11 @@ export function MapCanvas({
           </button>
         ))}
       </div>
-      <div className="map-controls" aria-label="Map zoom controls">
+      <div className="map-controls" aria-label={text.workspace.zoomControls}>
         <button
           onClick={() => updateZoom(zoom + 1)}
-          aria-label="Zoom in"
-          title="Zoom in"
+          aria-label={text.workspace.zoomIn}
+          title={text.workspace.zoomIn}
           disabled={zoom === maxZoom}
         >
           <Icon name="plus" size={16} />
@@ -86,8 +88,8 @@ export function MapCanvas({
         <span aria-live="polite">{zoom}</span>
         <button
           onClick={() => updateZoom(zoom - 1)}
-          aria-label="Zoom out"
-          title="Zoom out"
+          aria-label={text.workspace.zoomOut}
+          title={text.workspace.zoomOut}
           disabled={zoom === minZoom}
         >
           <Icon name="minus" size={16} />
@@ -97,11 +99,11 @@ export function MapCanvas({
         className="map-reset"
         onClick={resetView}
         disabled={zoom === defaultZoom && pan.x === 0 && pan.y === 0}
-        aria-label="Reset map view"
-        title="Reset map view"
+        aria-label={text.workspace.resetViewLabel}
+        title={text.workspace.resetViewLabel}
       >
         <Icon name="map" size={15} />
-        <span>Reset view</span>
+        <span>{text.workspace.resetView}</span>
       </button>
     </div>
   );

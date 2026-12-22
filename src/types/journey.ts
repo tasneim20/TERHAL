@@ -6,7 +6,8 @@ export interface Spot {
   name: string;
   area: string;
   time: string;
-  duration: string;
+  /** Recommended visit length, in minutes. */
+  duration: number;
   description: string;
   reason: string;
   /** Shorter itinerary text. Falls back to `description`. */
@@ -39,6 +40,8 @@ export type Pace = "relaxed" | "balanced" | "full";
 
 export interface TripRequest {
   destination: string;
+  /** The language the trip is written in: "en" or "ar". */
+  language: string;
   days: number;
   pace: Pace;
   startDate?: string;

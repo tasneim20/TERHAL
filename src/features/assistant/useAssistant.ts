@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { apiConfigured } from "@/services/api";
+import { errorMessage } from "@/services/apiError";
+import { useLanguage } from "@/hooks/useLanguage";
 import { sendAssistantMessage } from "@/services/assistant";
 import type { Spot, Trip } from "@/types/journey";
 
 export function useAssistant(trip: Trip, spot: Spot) {
+  const { language, text: dictionary } = useLanguage();
   const [messages, setMessages] = useState<{ text: string; author: "user" | "ai" }[]>([]);
   const [value, setValue] = useState("");
   const [status, setStatus] = useState("");
@@ -20,12 +23,12 @@ export function useAssistant(trip: Trip, spot: Spot) {
     setStatus("");
     try {
       const reply = await sendAssistantMessage({
-        message, category: spot.layer, destinationId: spot.id, destinationName: spot.name, city: trip.city,
+        message, category: spot.layer, destinationId: spot.id, destinationName: spot.name, city: trip.city, language,
       }, controller.signal);
       setMessages((current) => [...current, { text: message, author: "user" }, { text: reply, author: "ai" }]);
       setValue("");
     } catch (error) {
-      if (!controller.signal.aborted) setStatus(error instanceof Error ? error.message : "Unable to reach the assistant.");
+      if (!controller.signal.aborted) setStatus(errorMessage(error, dictionary));
     } finally {
       request.current = null;
       if (!controller.signal.aborted) setPending(false);

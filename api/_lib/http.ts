@@ -15,6 +15,26 @@ export type ResponseLike = {
 
 export type ApiHandler = (req: RequestLike, res: ResponseLike) => Promise<void>;
 
+/** The failures a traveler can see, so the browser shows them in its own language. */
+export type ErrorCode =
+  | "trip_not_configured"
+  | "assistant_not_configured"
+  | "missing_destination"
+  | "bad_days"
+  | "bad_date"
+  | "bad_message"
+  | "trip_rate_limited"
+  | "assistant_rate_limited"
+  | "unknown_destination"
+  | "trip_failed"
+  | "assistant_failed"
+  | "method_not_allowed";
+
+/** Answers with an English message and the code the browser translates. */
+export function sendError(res: ResponseLike, statusCode: number, code: ErrorCode, error: string) {
+  send(res, statusCode, { error, code });
+}
+
 export function send(res: ResponseLike, statusCode: number, body: unknown): void {
   if (res.status && res.json) {
     res.status(statusCode).json!(body);

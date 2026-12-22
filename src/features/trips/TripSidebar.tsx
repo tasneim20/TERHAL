@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useJourney } from "@/hooks/useJourney";
+import { useLanguage } from "@/hooks/useLanguage";
 import { usePageNavigation } from "@/hooks/usePageNavigation";
 import { layerData, layers } from "@/features/destinations/catalog";
 import { tripDates, tripLength } from "@/features/itinerary/schedule";
@@ -8,26 +9,27 @@ import { tripDates, tripLength } from "@/features/itinerary/schedule";
 export function TripSidebar({ open }: { open: boolean }) {
   const { trip, plan, layer, selected, setSelected, selectLayer, saved } = useJourney();
   const changePage = usePageNavigation();
+  const { text } = useLanguage();
   const inLayer = (key: typeof layer) => trip.spots.filter((spot) => spot.layer === key);
   const dayOf = (id: string) => plan.findIndex((ids) => ids.includes(id)) + 1;
   return (
-        <aside id="workspace-layers" aria-label="Trip layers and stops" className={`trip-sidebar ${open ? "layers-open" : ""}`}>
+        <aside id="workspace-layers" aria-label={text.workspace.sidebarLabel} className={`trip-sidebar ${open ? "layers-open" : ""}`}>
           <div className="trip-title">
             <div>
-              <span>Your personalized journey</span>
-              <h1>{trip.city}, your way.</h1>
+              <span>{text.workspace.yourJourney}</span>
+              <h1>{text.workspace.cityYourWay(trip.city)}</h1>
             </div>
           </div>
           <div className="trip-meta">
             <span>
-              <Icon name="calendar" size={15} /> {tripDates(trip) ?? "Dates open"}
+              <Icon name="calendar" size={15} /> {tripDates(trip, text.locale) ?? text.workspace.datesOpen}
             </span>
-            <span>{tripLength(trip)}</span>
-            <span>{saved.length} in itinerary</span>
+            <span>{tripLength(trip, text)}</span>
+            <span>{text.workspace.inItinerary(saved.length)}</span>
           </div>
           <div className="layer-heading">
-            <span>Experience layers</span>
-            <small>Tap to explore</small>
+            <span>{text.workspace.experienceLayers}</span>
+            <small>{text.workspace.tapToExplore}</small>
           </div>
           <div className="layer-tabs">
             {layers.map((key) => (
@@ -43,15 +45,15 @@ export function TripSidebar({ open }: { open: boolean }) {
                   <Icon name={layerData[key].icon} size={17} />
                 </span>
                 <div>
-                  <strong>{layerData[key].label}</strong>
-                  <small>{inLayer(key).length} {inLayer(key).length === 1 ? "stop" : "stops"}</small>
+                  <strong>{text.layers[key].label}</strong>
+                  <small>{text.workspace.stops(inLayer(key).length)}</small>
                 </div>
               </button>
             ))}
           </div>
           <div className="route-list-head">
-            <span>{layerData[layer].short}</span>
-            <small>Suggested order</small>
+            <span>{text.layers[layer].short}</span>
+            <small>{text.workspace.suggestedOrder}</small>
           </div>
           <div className="route-list">
             {inLayer(layer).map((spot, index) => (
@@ -65,7 +67,8 @@ export function TripSidebar({ open }: { open: boolean }) {
                 <div>
                   <strong>{spot.name}</strong>
                   <p>
-                    {dayOf(spot.id) ? `Day ${dayOf(spot.id)} · ` : ""}{spot.time} · {spot.duration}
+                    {dayOf(spot.id) ? `${text.workspace.dayNumber(dayOf(spot.id))} · ` : ""}
+                    <span><span dir="ltr">{spot.time}</span> · {text.workspace.duration(spot.duration)}</span>
                   </p>
                 </div>
                 <Icon name="arrow" size={15} />
@@ -73,7 +76,7 @@ export function TripSidebar({ open }: { open: boolean }) {
             ))}
           </div>
           <button className="view-itinerary" onClick={() => changePage("itinerary")}>
-            <Icon name="calendar" size={16} /> View full itinerary <Icon name="arrow" size={15} />
+            <Icon name="calendar" size={16} /> {text.workspace.viewItinerary} <Icon name="arrow" size={15} />
           </button>
         </aside>
   );
