@@ -6,7 +6,7 @@ import { sendAssistantMessage } from "@/services/assistant";
 import type { Spot, Trip } from "@/types/journey";
 
 export function useAssistant(trip: Trip, spot: Spot) {
-  const { text: dictionary } = useLanguage();
+  const { language, text: dictionary } = useLanguage();
   const [messages, setMessages] = useState<{ text: string; author: "user" | "ai" }[]>([]);
   const [value, setValue] = useState("");
   const [status, setStatus] = useState("");
@@ -23,7 +23,7 @@ export function useAssistant(trip: Trip, spot: Spot) {
     setStatus("");
     try {
       const reply = await sendAssistantMessage({
-        message, category: spot.layer, destinationId: spot.id, destinationName: spot.name, city: trip.city,
+        message, category: spot.layer, destinationId: spot.id, destinationName: spot.name, city: trip.city, language,
       }, controller.signal);
       setMessages((current) => [...current, { text: message, author: "user" }, { text: reply, author: "ai" }]);
       setValue("");

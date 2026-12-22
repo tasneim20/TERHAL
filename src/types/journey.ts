@@ -39,6 +39,8 @@ export type Pace = "relaxed" | "balanced" | "full";
 
 export interface TripRequest {
   destination: string;
+  /** The language the trip is written in: "en" or "ar". */
+  language: string;
   days: number;
   pace: Pace;
   startDate?: string;

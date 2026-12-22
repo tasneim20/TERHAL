@@ -9,7 +9,7 @@ import type { Layer, Pace } from "@/types/journey";
 
 export function useOnboardingPreferences() {
   const { trip, startTrip, selectLayer } = useJourney();
-  const { text } = useLanguage();
+  const { language, text } = useLanguage();
   const quickInterests = text.onboarding.interests;
   const changePage = usePageNavigation();
   const [answer, setAnswer] = useState("");
@@ -49,6 +49,7 @@ export function useOnboardingPreferences() {
     try {
       const next = await generateTrip({
         destination: destination.trim(),
+        language,
         days,
         pace,
         startDate: startDate || undefined,

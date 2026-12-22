@@ -23,6 +23,7 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
   const category = cleanText(body?.category, 40) || "travel";
   const place = cleanText(body?.destinationName, 120) || cleanText(body?.destinationId, 120) || "unknown";
   const city = cleanText(body?.city, 80) || "unknown";
+  const language = cleanText(body?.language, 5) === "ar" ? "Arabic" : "English";
 
   try {
     const reply = await askGemini(key, {
@@ -31,6 +32,7 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
         "You are the TERHAL travel companion.",
         "Give concise, practical travel suggestions.",
         `The trip is in ${city}. The selected category is ${category} and the selected place is ${place}.`,
+        `Answer in ${language}, whatever language the question is written in.`,
         "Do not claim that you made a reservation or verified live availability.",
       ].join(" "),
       maxOutputTokens: 350,

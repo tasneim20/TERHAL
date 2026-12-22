@@ -5,6 +5,10 @@ import { cleanText, createRateLimiter, send, sendError, type RequestLike, type R
 const LAYERS: Layer[] = ["food", "nature", "history", "activity"];
 const PACES = { relaxed: "3", balanced: "4", full: "5" } as const;
 const MAX_DAYS = 5;
+const LANGUAGES: Record<string, string> = {
+  en: "English",
+  ar: "Arabic",
+};
 const withinRateLimit = createRateLimiter(5);
 
 const text = { type: "string" };
@@ -156,6 +160,7 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
   }
 
   const stopsPerDay = PACES[pace as keyof typeof PACES] ?? PACES.balanced;
+  const language = LANGUAGES[cleanText(body?.language, 5)] ?? LANGUAGES.en;
   try {
     const reply = await askGemini(key, {
       systemInstruction: [
@@ -164,7 +169,10 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
         "Group each day geographically, order stops by start time, and leave realistic travel time and meal breaks between them.",
         "Layers: food (eating and markets), nature (parks, water, views), history (culture, museums, architecture), activity (walks, sports, hands-on).",
         "Favor the traveler's interests, but always respect dietary, budget, religious and accessibility needs they mention.",
-        "Write in the language of the traveler's own description; use English when there is none.",
+        `Write every line you compose in ${language}, whatever language the traveler's own description uses.`,
+        language === "Arabic"
+          ? "Give the city, the country, and each place and area its common Arabic name, then its local name in brackets, for example \u0645\u0637\u0639\u0645 \u0647\u0627\u0634\u0645 (Hashem Restaurant). Leave the brackets out only when the local name is already the Arabic one."
+          : "Give each place and area the name it is commonly known by.",
         "If the destination is a country or region, choose one city in it. If it is not a real place, set recognized to false and return no days.",
         "Do not claim live prices, availability or opening hours.",
       ].join(" "),
