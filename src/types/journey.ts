@@ -2,12 +2,46 @@ export type Layer = "food" | "nature" | "history" | "activity";
 
 export interface Spot {
   id: string;
+  layer: Layer;
   name: string;
   area: string;
   time: string;
   duration: string;
   description: string;
   reason: string;
+  /** Shorter itinerary text. Falls back to `description`. */
+  summary?: string;
+  tip?: string;
+  /** Position on the illustrated map, in percent. */
   x: number;
   y: number;
+  lat?: number;
+  lng?: number;
+}
+
+export interface TripDay {
+  title: string;
+  spotIds: string[];
+}
+
+export interface Trip {
+  source: "sample" | "ai";
+  city: string;
+  country: string;
+  note: string;
+  /** YYYY-MM-DD */
+  startDate?: string;
+  days: TripDay[];
+  spots: Spot[];
+}
+
+export type Pace = "relaxed" | "balanced" | "full";
+
+export interface TripRequest {
+  destination: string;
+  days: number;
+  pace: Pace;
+  startDate?: string;
+  interests: string[];
+  description: string;
 }

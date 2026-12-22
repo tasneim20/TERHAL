@@ -3,6 +3,7 @@ import { terhalAssets } from "@/assets/terhalAssets";
 import { Icon } from "@/components/ui/Icon";
 import { layerData } from "@/features/destinations/catalog";
 import { mapLink } from "@/utils/mapLink";
+import { useJourney } from "@/hooks/useJourney";
 import type { Layer, Spot } from "@/types/journey";
 import { useMapViewport } from "./useMapViewport";
 
@@ -19,8 +20,10 @@ export function MapCanvas({
   zoom: number;
   setZoom: (n: number) => void;
 }) {
+  const { trip } = useJourney();
   const data = layerData[layer];
-  const route = data.stops.map((s) => `${s.x},${s.y}`).join(" ");
+  const stops = trip.spots.filter((spot) => spot.layer === layer);
+  const route = stops.map((s) => `${s.x},${s.y}`).join(" ");
   const { minZoom, maxZoom, defaultZoom, pan, dragging, scale, updateZoom, resetView, handlePointerDown, handlePointerMove, stopDragging } = useMapViewport(zoom, setZoom);
 
   return (
@@ -31,13 +34,13 @@ export function MapCanvas({
       onPointerMove={handlePointerMove}
       onPointerUp={stopDragging}
       onPointerCancel={stopDragging}
-      aria-label={`Illustrated ${data.label} map of Paris. Drag to pan or use the zoom controls.`}
+      aria-label={`Illustrated ${data.label} map of ${trip.city}. Drag to pan or use the zoom controls.`}
     >
       <div className="map-topbar">
         <div className="location-pill">
-          <span className="pulse-dot" /> Paris, France <small>Preview map</small>
+          <span className="pulse-dot" /> {[trip.city, trip.country].filter(Boolean).join(", ")} <small>Approximate map</small>
         </div>
-        <a href={mapLink(selected)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 rounded-md bg-(--paper) px-3 text-sm font-bold text-(--indigo)">
+        <a href={mapLink(selected, trip)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 rounded-md bg-(--paper) px-3 text-sm font-bold text-(--indigo)">
           <Icon name="route" size={16} /> Map lookup
         </a>
       </div>
@@ -51,13 +54,13 @@ export function MapCanvas({
         <svg className="map-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <polyline className="active-route" points={route} />
         </svg>
-        <div className="map-labels">
+        {trip.source === "sample" && <div className="map-labels">
           <span style={{ left: "46%", top: "53%" }}>LE MARAIS</span>
           <span style={{ left: "21%", top: "33%" }}>8TH ARR.</span>
           <span style={{ left: "67%", top: "69%" }}>BASTILLE</span>
           <span style={{ left: "38%", top: "76%" }}>LATIN QUARTER</span>
-        </div>
-        {data.stops.map((spot, index) => (
+        </div>}
+        {stops.map((spot, index) => (
           <button
             key={spot.id}
             className={`map-marker ${selected.id === spot.id ? "selected" : ""}`}

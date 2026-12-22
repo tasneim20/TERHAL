@@ -1,9 +1,12 @@
 import { Logo } from "@/components/shared/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { usePageNavigation } from "@/hooks/usePageNavigation";
+import { useJourney } from "@/hooks/useJourney";
+import { tripDates, tripLength } from "@/features/itinerary/schedule";
 import type { Page } from "@/routes/paths";
 
 export function AppHeader({ page }: { page: Page }) {
+  const { trip } = useJourney();
   const changePage = usePageNavigation();
   return (
     <header className="app-header">
@@ -26,7 +29,7 @@ export function AppHeader({ page }: { page: Page }) {
       </nav>
       <div className="app-trip">
         <span>Current trip</span>
-        <strong>Paris · May 14–17</strong>
+        <strong>{trip.city} · {tripDates(trip) ?? tripLength(trip)}</strong>
       </div>
       <span className="user-avatar grid place-items-center" aria-label="Sample profile">
         JD

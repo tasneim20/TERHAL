@@ -1,22 +1,22 @@
 import { useEffect } from "react";
 import { useParams } from "react-router";
-import { terhalAssets } from "@/assets/terhalAssets";
+import { SpotImage } from "@/components/shared/SpotImage";
 import { Icon } from "@/components/ui/Icon";
 import { useJourney } from "@/hooks/useJourney";
 import { usePageNavigation } from "@/hooks/usePageNavigation";
 import { TripPageLayout } from "@/layouts/TripPageLayout";
 import { mapLink } from "@/utils/mapLink";
-import { findLayer, findSpot, layerData } from "@/features/destinations/catalog";
+import { layerData } from "@/features/destinations/catalog";
 
 export function DestinationDetailsPage() {
   const changePage = usePageNavigation();
-  const { saved, toggleStop, setSelected } = useJourney();
+  const { trip, selected: current, saved, toggleStop, setSelected } = useJourney();
   const { destinationId } = useParams();
-  const selected = findSpot(destinationId) ?? layerData.history.stops[0];
+  const selected = trip.spots.find(({ id }) => id === destinationId) ?? current;
   useEffect(() => setSelected(selected), [selected, setSelected]);
   const added = saved.includes(selected.id);
-  const category = layerData[findLayer(selected)];
-  const isChapel = selected.id === "sainte";
+  const category = layerData[selected.layer];
+  const isChapel = trip.source === "sample" && selected.id === "sainte";
   return (
     <TripPageLayout page="destination">
       <div className="destination-shell">
@@ -24,19 +24,19 @@ export function DestinationDetailsPage() {
           ← Back to map
         </button>
         <section className="destination-hero">
-          <img src={terhalAssets.paris} alt="" />
+          <SpotImage layer={selected.layer} />
           <div className="destination-overlay">
             <span className="destination-tag">
               <Icon name={category.icon} size={15} /> {category.label} · {selected.area}
             </span>
-            <p>Paris · Destination preview</p>
-            <h1>{selected.name}</h1>
+            <p>{trip.city} · Destination preview</p>
+            <h1 dir="auto">{selected.name}</h1>
             <div className="destination-stats">
               <span>
                 <b>{selected.duration}</b>Suggested visit
               </span>
               <span>
-                <b>{selected.time}</b>Sample arrival
+                <b>{selected.time}</b>Suggested arrival
               </span>
             </div>
           </div>
@@ -52,13 +52,13 @@ export function DestinationDetailsPage() {
           <article>
             <p className="eyebrow">{isChapel ? "A room made of light" : "About this destination"}</p>
             <h2>{isChapel ? "Eight centuries of color, all around you." : selected.area}</h2>
-            <p className="lead">
+            <p className="lead" dir="auto">
               {isChapel ? "Built in just seven years, Sainte-Chapelle is one of the most extraordinary achievements of Gothic architecture. Its upper chapel dissolves into 1,113 scenes of jewel-like glass." : selected.description}
             </p>
             <div className="recommendation">
               <Icon name="spark" />
               <div>
-                <strong>Sample planning note</strong>
+                <strong>{trip.source === "sample" ? "Sample planning note" : "Why it fits you"}</strong>
                 <p>{selected.reason}</p>
               </div>
             </div>
@@ -85,7 +85,8 @@ export function DestinationDetailsPage() {
               </p>
             </div>
             </>}
-            <a className="button button-secondary mt-3" href={mapLink(selected)} target="_blank" rel="noreferrer">
+            {selected.tip && <p dir="auto">{selected.tip}</p>}
+            <a className="button button-secondary mt-3" href={mapLink(selected, trip)} target="_blank" rel="noreferrer">
               <Icon name="route" size={16} /> Find on OpenStreetMap
             </a>
           </aside>
@@ -95,7 +96,7 @@ export function DestinationDetailsPage() {
             <p className="eyebrow">Continue exploring</p>
             <h2>More in this layer</h2>
           </div>
-          {category.stops.filter((spot) => spot.id !== selected.id).map((spot, i) => (
+          {trip.spots.filter((spot) => spot.layer === selected.layer && spot.id !== selected.id).slice(0, 3).map((spot, i) => (
             <button key={spot.id} onClick={() => changePage("destination", spot)}>
               <span>{i + 1}</span>
               <div>

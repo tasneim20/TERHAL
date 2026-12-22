@@ -9,7 +9,7 @@ function AssistantText({ text }: { text: string }) {
   // subset instead of injecting provider content as HTML.
   const normalized = text.replace(/\\([*_`])/g, "$1");
   return (
-    <div className="assistant-rich-text">
+    <div className="assistant-rich-text" dir="auto">
       {normalized.split(/\n+/).map((line, lineIndex) => (
         <p key={`${lineIndex}-${line}`}>
           {line.split(/(\*\*[^*]+\*\*)/g).map((part, partIndex) => (
@@ -24,8 +24,8 @@ function AssistantText({ text }: { text: string }) {
 }
 
 export function ChatPanel({ open, onClose, onLayer }: { open: boolean; onClose: () => void; onLayer: (layer: Layer) => void }) {
-  const { layer, selected } = useJourney();
-  const { messages, value, setValue, status, pending, send } = useAssistant(layer, selected.id);
+  const { trip, selected } = useJourney();
+  const { messages, value, setValue, status, pending, send } = useAssistant(trip, selected);
   return (
     <aside id="workspace-companion" className={`workspace-chat ${open ? "open" : ""}`} hidden={!open} aria-label="TERHAL companion">
       <header>
@@ -46,7 +46,7 @@ export function ChatPanel({ open, onClose, onLayer }: { open: boolean; onClose: 
         <div className="bubble ai">
           {apiConfigured
             ? "Ask about your selected layer or destination."
-            : "Explore the sample Paris route. The shortcuts below switch your map layer without using AI."}
+            : "Explore the route on the map. The shortcuts below switch your map layer without using AI."}
         </div>
         {messages.map((message, i) => (
           <div className={`bubble ${message.author}`} key={i}>
