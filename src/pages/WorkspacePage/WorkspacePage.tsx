@@ -11,7 +11,6 @@ import { TripSidebar } from "@/features/trips/TripSidebar";
 export function WorkspacePage() {
   const { layer, selected, setSelected, selectLayer } = useJourney();
   const { text } = useLanguage();
-  const [zoom, setZoom] = useState(13);
   const [chatOpen, setChatOpen] = useState(() => window.matchMedia("(min-width: 1101px)").matches);
   const [layersOpen, setLayersOpen] = useState(false);
   return (
@@ -28,8 +27,6 @@ export function WorkspacePage() {
             layer={layer}
             selected={selected}
             onSelect={setSelected}
-            zoom={zoom}
-            setZoom={setZoom}
           />
           <MapStopCard />
           {!chatOpen && (

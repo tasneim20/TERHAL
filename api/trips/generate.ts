@@ -56,9 +56,7 @@ function formatTime(value: unknown) {
 }
 
 type RawStop = Record<string, unknown>;
-type PlacedSpot = Omit<Spot, "x" | "y"> & { lat: number; lng: number };
-
-function readStop(raw: RawStop, id: string): PlacedSpot | undefined {
+function readStop(raw: RawStop, id: string): Spot | undefined {
   const name = cleanText(raw?.name, 120);
   const time = formatTime(raw?.start);
   const { lat, lng } = raw ?? {};
@@ -79,25 +77,9 @@ function readStop(raw: RawStop, id: string): PlacedSpot | undefined {
   };
 }
 
-/** Fits coordinates into the part of the illustrated map above the stop card, keeping proportions. */
-function placeOnMap(spots: PlacedSpot[]): Spot[] {
-  const middle = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
-  const midLat = middle(spots.map(({ lat }) => lat));
-  const midLng = middle(spots.map(({ lng }) => lng));
-  const shrink = Math.cos((midLat * Math.PI) / 180);
-  const offsets = spots.map(({ lat, lng }) => ({ dx: (lng - midLng) * shrink, dy: midLat - lat }));
-  const reach = Math.max(0.001, ...offsets.map(({ dx, dy }) => Math.max(Math.abs(dx) / 28, Math.abs(dy) / 16)));
-  const round = (value: number) => Math.round(value * 10) / 10;
-  return spots.map((spot, i) => ({
-    ...spot,
-    x: round(50 + offsets[i].dx / reach),
-    y: round(36 + offsets[i].dy / reach),
-  }));
-}
-
 export function buildTrip(raw: any, dayCount: number, startDate?: string): Trip | undefined {
   if (!Array.isArray(raw?.days)) return undefined;
-  const placed: PlacedSpot[] = [];
+  const placed: Spot[] = [];
   const seen = new Set<string>();
   const days: Trip["days"] = [];
   for (const rawDay of raw.days.slice(0, dayCount)) {
@@ -121,7 +103,7 @@ export function buildTrip(raw: any, dayCount: number, startDate?: string): Trip 
     note: cleanText(raw.note, 300),
     ...(startDate && { startDate }),
     days,
-    spots: placeOnMap(placed),
+    spots: placed,
   };
 }
 

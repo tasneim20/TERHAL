@@ -14,6 +14,21 @@ Without configuration, the Paris sample trip runs as a local preview without liv
 
 Images are stored with Git LFS. Run `git lfs pull` after cloning, and enable Git LFS in the Vercel project settings, or the Paris photo falls back to simple artwork.
 
+## The map
+
+The workspace shows a real street map, drawn by [Leaflet](https://leafletjs.com)
+over OpenStreetMap tiles. Gemini returns a latitude and longitude for every
+stop, and the map places them where they actually are: the trip's own stops are
+pins, numbered in visiting order and joined by the route between them.
+
+Only the open layer is drawn, and opening a layer frames its stops, leaving room
+at the top for the controls and at the bottom for the stop card. That room is
+measured against the map, so a short map on a phone still has space for the
+stops themselves.
+
+OpenStreetMap asks for attribution, which Leaflet renders in the corner, on the
+reading side. Tiles come from `tile.openstreetmap.org`, which needs no key.
+
 ## Arabic and English
 
 The interface is bilingual. `src/i18n/` holds one dictionary per language:
