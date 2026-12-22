@@ -1,7 +1,14 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { togglePlanStop, type Plan } from "@/features/itinerary/schedule";
 import { sampleTrip } from "@/features/trips/sampleTrip";
-import { loadJourney, saveJourney, type SavedJourney } from "@/features/trips/tripStorage";
+import {
+  loadLibrary,
+  MAX_SAVED_TRIPS,
+  newTripId,
+  saveLibrary,
+  type SavedTrip,
+  type TripLibrary,
+} from "@/features/trips/tripStorage";
 import type { Layer, Spot, Trip } from "@/types/journey";
 
 interface JourneyState {
@@ -15,43 +22,152 @@ interface JourneyState {
   saved: string[];
   toggleStop: (id: string) => void;
   setDayOrder: (dayIndex: number, ids: string[]) => void;
+  /** Every trip saved in this browser, newest first. */
+  trips: SavedTrip[];
+  currentId: string;
+  openTrip: (id: string) => void;
+  renameTrip: (id: string, name: string) => void;
+  removeTrip: (id: string) => void;
 }
 
 export const JourneyContext = createContext<JourneyState | null>(null);
 
-function newJourney(trip: Trip, selectedId = trip.days[0].spotIds[0]): SavedJourney {
-  return { trip, plan: trip.days.map(({ spotIds }) => spotIds), selectedId };
+function newSavedTrip(trip: Trip, selectedId = trip.days[0].spotIds[0]): SavedTrip {
+  return {
+    id: newTripId(),
+    savedAt: Date.now(),
+    trip,
+    plan: trip.days.map(({ spotIds }) => spotIds),
+    selectedId,
+  };
+}
+
+/** The Paris sample, so a first visit has a trip to explore. */
+function sampleLibrary(): TripLibrary {
+  const sample = newSavedTrip(sampleTrip, "market");
+  return { trips: [sample], currentId: sample.id };
 }
 
 export function JourneyProvider({ children }: { children: ReactNode }) {
-  const [journey, setJourney] = useState(() => loadJourney() ?? newJourney(sampleTrip, "market"));
-  const { trip, plan, selectedId } = journey;
-  useEffect(() => saveJourney(journey), [journey]);
+  const [library, setLibrary] = useState(() => loadLibrary() ?? sampleLibrary());
+  useEffect(() => saveLibrary(library), [library]);
 
-  const startTrip = useCallback((next: Trip) => setJourney(newJourney(next)), []);
-  const setSelected = useCallback((spot: Spot) => {
-    setJourney((current) => ({ ...current, selectedId: spot.id }));
+  const { trips, currentId } = library;
+  const current = useMemo(
+    () => trips.find(({ id }) => id === currentId) ?? trips[0],
+    [trips, currentId],
+  );
+  const { trip, plan, selectedId } = current;
+
+  /** Applies a change to the open trip, leaving the other saved trips alone. */
+  const updateCurrent = useCallback((change: (saved: SavedTrip) => SavedTrip) => {
+    setLibrary((state) => ({
+      ...state,
+      trips: state.trips.map((saved) => (saved.id === state.currentId ? change(saved) : saved)),
+    }));
   }, []);
-  const selectLayer = useCallback((layer: Layer) => {
-    setJourney((current) => {
-      const first = current.trip.spots.find((spot) => spot.layer === layer);
-      return first ? { ...current, selectedId: first.id } : current;
+
+  const startTrip = useCallback((next: Trip) => {
+    const saved = newSavedTrip(next);
+    setLibrary((state) => ({
+      trips: [saved, ...state.trips].slice(0, MAX_SAVED_TRIPS),
+      currentId: saved.id,
+    }));
+  }, []);
+
+  const openTrip = useCallback((id: string) => {
+    setLibrary((state) =>
+      state.trips.some((saved) => saved.id === id) ? { ...state, currentId: id } : state,
+    );
+  }, []);
+
+  const renameTrip = useCallback((id: string, name: string) => {
+    const clean = name.replace(/\s+/g, " ").trim().slice(0, 60);
+    setLibrary((state) => ({
+      ...state,
+      trips: state.trips.map((saved) =>
+        saved.id === id ? { ...saved, name: clean || undefined } : saved,
+      ),
+    }));
+  }, []);
+
+  const removeTrip = useCallback((id: string) => {
+    setLibrary((state) => {
+      const trips = state.trips.filter((saved) => saved.id !== id);
+      // Removing the last trip leaves the sample, so there is always a trip to open.
+      if (!trips.length) return sampleLibrary();
+      return { trips, currentId: state.currentId === id ? trips[0].id : state.currentId };
     });
   }, []);
-  const toggleStop = useCallback((id: string) => {
-    setJourney((current) => ({ ...current, plan: togglePlanStop(current.trip, current.plan, id) }));
-  }, []);
-  const setDayOrder = useCallback((dayIndex: number, ids: string[]) => {
-    setJourney((current) => ({ ...current, plan: current.plan.map((day, i) => (i === dayIndex ? ids : day)) }));
-  }, []);
+
+  const setSelected = useCallback(
+    (spot: Spot) => {
+      updateCurrent((saved) => ({ ...saved, selectedId: spot.id }));
+    },
+    [updateCurrent],
+  );
+
+  const selectLayer = useCallback(
+    (layer: Layer) => {
+      updateCurrent((saved) => {
+        const first = saved.trip.spots.find((spot) => spot.layer === layer);
+        return first ? { ...saved, selectedId: first.id } : saved;
+      });
+    },
+    [updateCurrent],
+  );
+
+  const toggleStop = useCallback(
+    (id: string) => {
+      updateCurrent((saved) => ({ ...saved, plan: togglePlanStop(saved.trip, saved.plan, id) }));
+    },
+    [updateCurrent],
+  );
+
+  const setDayOrder = useCallback(
+    (dayIndex: number, ids: string[]) => {
+      updateCurrent((saved) => ({
+        ...saved,
+        plan: saved.plan.map((day, i) => (i === dayIndex ? ids : day)),
+      }));
+    },
+    [updateCurrent],
+  );
 
   const value = useMemo(() => {
     const selected = trip.spots.find(({ id }) => id === selectedId) ?? trip.spots[0];
     return {
-      trip, startTrip, plan, layer: selected.layer, selected, setSelected, selectLayer,
-      saved: plan.flat(), toggleStop, setDayOrder,
+      trip,
+      startTrip,
+      plan,
+      layer: selected.layer,
+      selected,
+      setSelected,
+      selectLayer,
+      saved: plan.flat(),
+      toggleStop,
+      setDayOrder,
+      trips,
+      currentId: current.id,
+      openTrip,
+      renameTrip,
+      removeTrip,
     };
-  }, [trip, plan, selectedId, startTrip, setSelected, selectLayer, toggleStop, setDayOrder]);
+  }, [
+    trip,
+    plan,
+    selectedId,
+    startTrip,
+    setSelected,
+    selectLayer,
+    toggleStop,
+    setDayOrder,
+    trips,
+    current.id,
+    openTrip,
+    renameTrip,
+    removeTrip,
+  ]);
 
   return <JourneyContext.Provider value={value}>{children}</JourneyContext.Provider>;
 }

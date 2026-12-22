@@ -1,6 +1,7 @@
 export const paths = {
   home: "/",
   onboarding: "/onboarding",
+  trips: "/trips",
   workspace: "/workspace",
   itinerary: "/itinerary",
   destination: "/destination",

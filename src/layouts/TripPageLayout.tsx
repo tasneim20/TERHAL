@@ -5,7 +5,7 @@ export function TripPageLayout({
   page,
   children,
 }: {
-  page: "workspace" | "destination" | "itinerary";
+  page: "workspace" | "destination" | "itinerary" | "trips";
   children: ReactNode;
 }) {
   return (

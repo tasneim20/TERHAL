@@ -6,8 +6,9 @@ import { tripDates, tripLength } from "@/features/itinerary/schedule";
 import type { Page } from "@/routes/paths";
 
 export function AppHeader({ page }: { page: Page }) {
-  const { trip } = useJourney();
+  const { trip, trips, currentId } = useJourney();
   const changePage = usePageNavigation();
+  const name = trips.find(({ id }) => id === currentId)?.name;
   return (
     <header className="app-header">
       <Logo />
@@ -26,11 +27,20 @@ export function AppHeader({ page }: { page: Page }) {
         >
           <Icon name="calendar" size={17} /> Itinerary
         </button>
+        <button
+          className={page === "trips" ? "active" : ""}
+          aria-current={page === "trips" ? "page" : undefined}
+          onClick={() => changePage("trips")}
+        >
+          <Icon name="layers" size={17} /> Trips
+        </button>
       </nav>
-      <div className="app-trip">
+      <button className="app-trip" onClick={() => changePage("trips")} aria-label="Switch trip">
         <span>Current trip</span>
-        <strong>{trip.city} · {tripDates(trip) ?? tripLength(trip)}</strong>
-      </div>
+        <strong dir="auto">
+          {name || trip.city} · {tripDates(trip) ?? tripLength(trip)}
+        </strong>
+      </button>
       <span className="user-avatar grid place-items-center" aria-label="Sample profile">
         JD
       </span>

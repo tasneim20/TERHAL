@@ -8,19 +8,21 @@ pnpm dev
 pnpm exec tsc --noEmit && pnpm build
 ```
 
-Without configuration, the Paris sample trip runs as a local preview without live AI. The current trip and its edits are saved in the browser (`localStorage`), so they survive a reload but do not sync between devices. Accounts are not provided.
+Without configuration, the Paris sample trip runs as a local preview without live AI. Trips and their edits are saved in the browser (`localStorage`), so they survive a reload but do not sync between devices. Accounts are not provided.
+
+`#/trips` lists every trip saved in this browser, and opens, renames or deletes one. The twenty most recent are kept; beyond that the oldest makes room. Deleting the last one restores the Paris sample, so there is always a trip to open.
 
 Images are stored with Git LFS. Run `git lfs pull` after cloning, and enable Git LFS in the Vercel project settings, or the Paris photo falls back to simple artwork.
 
 ## Frontend structure
 
-- `src/pages/` contains the existing Landing, Onboarding, Workspace, Destination Details, and Itinerary screens.
+- `src/pages/` contains the existing Landing, Onboarding, Trips, Workspace, Destination Details, and Itinerary screens.
 - `src/routes/` uses React Router Data mode with hash URLs, so existing `#/workspace` and `#/destination/:destinationId` bookmarks still work on static hosts.
 - `src/layouts/`, `src/components/`, and `src/hooks/` contain reusable view and navigation code.
 - `src/features/` contains onboarding preferences, the companion, the destination catalog, map UI, the itinerary model, and the sample trip.
-- `src/store/` holds the current trip, day plan, and map selection, and saves them in the browser. `src/assets/` resolves the existing files in `public/assets/`.
+- `src/store/` holds the saved trips, the open trip's day plan, and the map selection, and saves them in the browser. `src/assets/` resolves the existing files in `public/assets/`.
 
-Dashboard, Trips, Favorites, Profile, and sign-in screens do not exist in the current frontend and are not registered as placeholder routes.
+Dashboard, Favorites, Profile, and sign-in screens do not exist in the current frontend and are not registered as placeholder routes.
 
 ## Connect Gemini
 
