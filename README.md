@@ -67,6 +67,12 @@ traveler planned keeps the words it came back with.
 Visit lengths are stored as minutes, not as `1 hr 15`, so each language words
 them itself. Clock times stay in one format, because the schedule sorts by them.
 
+A planned trip is saved with the language it was written in, and opening it
+puts the page in that language. Its places cannot be translated without asking
+for the trip again, so the page follows the trip rather than showing Arabic
+places under English headings. The sample imposes nothing, since it is written
+in whatever language is being read.
+
 Trip content is not part of the dictionaries: places, day titles and companion
 replies come from Gemini in the language the traveler wrote in, and are rendered
 with `dir="auto"`. The API answers a failure with a `code`, which the browser

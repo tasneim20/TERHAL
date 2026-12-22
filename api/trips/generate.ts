@@ -77,7 +77,7 @@ function readStop(raw: RawStop, id: string): Spot | undefined {
   };
 }
 
-export function buildTrip(raw: any, dayCount: number, startDate?: string): Trip | undefined {
+export function buildTrip(raw: any, dayCount: number, language: string, startDate?: string): Trip | undefined {
   if (!Array.isArray(raw?.days)) return undefined;
   const placed: Spot[] = [];
   const seen = new Set<string>();
@@ -98,6 +98,7 @@ export function buildTrip(raw: any, dayCount: number, startDate?: string): Trip 
   if (!city || days.length !== dayCount) return undefined;
   return {
     source: "ai",
+    language,
     city,
     country: cleanText(raw.country, 80),
     note: cleanText(raw.note, 300),
@@ -134,7 +135,8 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
   }
 
   const stopsPerDay = PACES[pace as keyof typeof PACES] ?? PACES.balanced;
-  const language = LANGUAGES[cleanText(body?.language, 5)] ?? LANGUAGES.en;
+  const languageCode = cleanText(body?.language, 5) in LANGUAGES ? cleanText(body?.language, 5) : "en";
+  const language = LANGUAGES[languageCode];
   try {
     const reply = await askGemini(key, {
       systemInstruction: [
@@ -167,7 +169,7 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
     if (raw?.recognized === false) {
       return sendError(res, 422, "unknown_destination", "We couldn’t find that destination. Try a city name.");
     }
-    const trip = buildTrip(raw, days, startDate);
+    const trip = buildTrip(raw, days, languageCode, startDate);
     if (!trip) throw new Error("Gemini returned an incomplete trip");
     return send(res, 200, { trip });
   } catch (error) {
