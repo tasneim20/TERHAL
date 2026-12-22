@@ -14,6 +14,21 @@ Without configuration, the Paris sample trip runs as a local preview without liv
 
 Images are stored with Git LFS. Run `git lfs pull` after cloning, and enable Git LFS in the Vercel project settings, or the Paris photo falls back to simple artwork.
 
+## Styles
+
+`src/styles/` holds the app's own CSS, as Sass partials, one per part of the
+product: `_base`, `_landing`, `_onboarding`, `_workspace`, `_destination`,
+`_itinerary`, `_responsive`, `_trips`, `_language`. `main.scss` lists them in
+order, and that order is the cascade, so it is not rearranged casually.
+
+Screen-size rules live together in `_responsive.scss` rather than beside the
+part they adjust, because moving one of them changes which rule wins.
+
+`src/index.css` keeps only the font loading and `@import "tailwindcss"`, which
+Tailwind's own plugin reads. Tailwind utilities are still available in markup,
+and are used for one-off layout; anything a component needs more than once
+belongs in a partial.
+
 ## The map
 
 The workspace shows a real street map, drawn by [Leaflet](https://leafletjs.com)
@@ -64,6 +79,12 @@ traveler planned keeps the words it came back with.
 
 Visit lengths are stored as minutes, not as `1 hr 15`, so each language words
 them itself. Clock times stay in one format, because the schedule sorts by them.
+
+A planned trip is saved with the language it was written in, and opening it
+puts the page in that language. Its places cannot be translated without asking
+for the trip again, so the page follows the trip rather than showing Arabic
+places under English headings. The sample imposes nothing, since it is written
+in whatever language is being read.
 
 Trip content is not part of the dictionaries: places, day titles and companion
 replies come from Gemini in the language the traveler wrote in, and are rendered

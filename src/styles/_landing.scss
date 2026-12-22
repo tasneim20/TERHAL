@@ -1,0 +1,360 @@
+/* The first page a visitor sees. */
+
+/* Landing */
+.landing {
+  min-height: 100vh;
+  background: var(--sand);
+  overflow: hidden;
+}
+
+.site-header {
+  height: 76px;
+  max-width: 1370px;
+  margin: auto;
+  padding: 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(34, 42, 104, 0.1);
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.main-nav button {
+  padding: 28px 0 25px;
+  color: #55564f;
+  font-size: 13px;
+}
+.main-nav button.active {
+  color: var(--indigo);
+  border-bottom: 2px solid var(--coral);
+  font-weight: 700;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  font-size: 13px;
+}
+.language {
+  color: var(--indigo);
+  font-weight: 700;
+}
+.language span {
+  font: 500 12px "Noto Sans Arabic";
+  color: #68685f;
+}
+.login {
+  font-weight: 600;
+}
+.header-actions .button {
+  min-height: 40px;
+  padding: 0 17px;
+}
+.mobile-menu {
+  display: none;
+}
+
+.hero {
+  min-height: 570px;
+  max-width: 1370px;
+  margin: auto;
+  padding: 44px 36px 30px;
+  display: grid;
+  grid-template-columns: 0.88fr 1.12fr;
+  gap: 55px;
+  align-items: center;
+}
+
+.hero-copy {
+  padding-inline-start: 4.5%;
+  position: relative;
+  z-index: 2;
+}
+.hero-copy h1 {
+  margin: 18px 0 18px;
+  color: var(--indigo);
+  font-size: clamp(51px, 4.8vw, 76px);
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  font-weight: 600;
+}
+.hero-copy h1 em,
+.destination-content h2 em,
+.itinerary-head h1 em {
+  color: var(--coral);
+  font-family: "Playfair Display", serif;
+  font-weight: 600;
+}
+.hero-copy > p {
+  max-width: 510px;
+  margin: 0;
+  color: #5d5c55;
+  font-size: 17px;
+  line-height: 1.65;
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-top: 29px;
+}
+.traveler-note {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 35px;
+}
+.avatar-stack {
+  display: flex;
+}
+.avatar-stack span {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  margin-inline-start: -7px;
+  border: 2px solid var(--sand);
+  border-radius: 50%;
+  background: var(--indigo);
+  color: white;
+  font-size: 9px;
+}
+.avatar-stack span:first-child {
+  margin-inline-start: 0;
+  background: var(--coral);
+}
+.avatar-stack span:last-child {
+  background: #829a60;
+}
+.traveler-note p {
+  margin: 0;
+  color: #6c6b63;
+  font-size: 10px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.traveler-note strong {
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.hero-visual {
+  position: relative;
+  height: 475px;
+}
+.photo-frame {
+  position: absolute;
+  inset: 0 4% 0 5%;
+  overflow: hidden;
+  border-radius: 48% 48% 7px 7px / 38% 38% 7px 7px;
+  background: #ccc;
+  box-shadow: var(--shadow);
+}
+.photo-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(20, 22, 48, 0.48));
+}
+.photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 55% center;
+}
+.photo-caption {
+  position: absolute;
+  z-index: 2;
+  bottom: 23px;
+  inset-inline-start: 27px;
+  color: white;
+}
+.photo-caption span {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+}
+.photo-caption strong {
+  font:
+    italic 600 23px "Playfair Display",
+    serif;
+}
+.journey-card {
+  position: absolute;
+  z-index: 3;
+  width: 220px;
+  inset-inline-end: 0;
+  bottom: 52px;
+  padding: 18px;
+  border-radius: 10px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+.mini-label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 9px;
+  color: var(--coral);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+.journey-card > strong {
+  display: block;
+  color: var(--indigo);
+  font-size: 15px;
+}
+.journey-card > p {
+  margin: 4px 0 13px;
+  color: #83827a;
+  font-size: 10px;
+}
+.match-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--indigo);
+  font-size: 9px;
+  font-weight: 700;
+}
+.match-row div {
+  flex: 1;
+  height: 3px;
+  background: #eee;
+  border-radius: 3px;
+}
+.match-row i {
+  display: block;
+  height: 100%;
+  background: var(--lime);
+}
+.hero-route {
+  position: absolute;
+  width: calc(100% + 65px);
+  height: 100%;
+  inset-inline-start: -57px;
+  top: 20px;
+  overflow: visible;
+  pointer-events: none;
+}
+.hero-route path {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 2;
+  stroke-dasharray: 4 7;
+}
+.hero-route circle {
+  fill: var(--lime);
+  stroke: var(--indigo);
+  stroke-width: 3;
+}
+.scribble {
+  position: absolute;
+  inset-inline-end: 1%;
+  top: 1%;
+  color: var(--coral);
+  font:
+    italic 600 15px "Playfair Display",
+    serif;
+  transform: rotate(-8deg);
+}
+
+.how-strip {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+.categories {
+  height: 66px;
+  max-width: 1300px;
+  padding: 0 35px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 38px;
+}
+.category-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #67665e;
+  font-size: 12px;
+}
+.category-chip span {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f5dcd5;
+  color: var(--coral);
+}
+.category-chip.nature span {
+  background: #e7ecd5;
+  color: #6f874a;
+}
+.category-chip.history span {
+  background: #e5e5f2;
+  color: var(--indigo);
+}
+.category-chip.activity span {
+  background: #f4ecc8;
+  color: #9a7b20;
+}
+.steps {
+  min-height: 142px;
+  padding: 20px max(4vw, 35px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.5vw;
+  background: var(--indigo);
+  color: white;
+}
+.strip-title {
+  width: 230px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.65);
+}
+.strip-title strong {
+  color: white;
+  font:
+    italic 600 18px "Playfair Display",
+    serif;
+}
+.step {
+  min-width: 160px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.step span {
+  color: var(--lime);
+  font:
+    italic 600 25px "Playfair Display",
+    serif;
+}
+.step p {
+  margin: 0;
+  max-width: 105px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.round-arrow {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--indigo);
+  background: var(--lime);
+}
