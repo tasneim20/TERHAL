@@ -32,6 +32,7 @@ export function sampleTrip(text: Dictionary): Trip {
   const { city, country, note, days, spots } = text.sample;
   return {
     source: "sample",
+    language: text.locale,
     city,
     country,
     note,

@@ -19,7 +19,7 @@ export interface LanguageState {
 
 export const LanguageContext = createContext<LanguageState | null>(null);
 
-function isLanguage(value: unknown): value is Language {
+export function isLanguage(value: unknown): value is Language {
   return languages.includes(value as Language);
 }
 

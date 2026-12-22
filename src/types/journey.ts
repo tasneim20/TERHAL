@@ -24,6 +24,8 @@ export interface TripDay {
 
 export interface Trip {
   source: "sample" | "ai";
+  /** The language its own words are in. Trips saved before this carry none. */
+  language?: string;
   city: string;
   country: string;
   note: string;

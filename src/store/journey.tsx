@@ -2,6 +2,7 @@ import { createContext, useCallback, useEffect, useMemo, useState, type ReactNod
 import { togglePlanStop, type Plan } from "@/features/itinerary/schedule";
 import { sampleTrip } from "@/features/trips/sampleTrip";
 import { useLanguage } from "@/hooks/useLanguage";
+import { isLanguage } from "@/i18n/LanguageProvider";
 import {
   loadLibrary,
   MAX_SAVED_TRIPS,
@@ -51,7 +52,7 @@ function sampleLibrary(text: Dictionary): TripLibrary {
 }
 
 export function JourneyProvider({ children }: { children: ReactNode }) {
-  const { text } = useLanguage();
+  const { language, setLanguage, text } = useLanguage();
   const [library, setLibrary] = useState(() => loadLibrary() ?? sampleLibrary(text));
   useEffect(() => saveLibrary(library), [library]);
 
@@ -74,6 +75,16 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
     [trips, currentId],
   );
   const { trip, plan, selectedId } = current;
+
+  // A planned trip carries its own words, and they cannot be translated
+  // without asking for the trip again. So the page follows the open trip,
+  // rather than showing Arabic places under English headings. The sample is
+  // written in whatever language is being read, so it never imposes one.
+  useEffect(() => {
+    if (trip.source !== "sample" && isLanguage(trip.language) && trip.language !== language) {
+      setLanguage(trip.language);
+    }
+  }, [trip.source, trip.language, language, setLanguage]);
 
   /** Applies a change to the open trip, leaving the other saved trips alone. */
   const updateCurrent = useCallback((change: (saved: SavedTrip) => SavedTrip) => {
