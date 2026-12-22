@@ -1,0 +1,196 @@
+/* Colours, type and the pieces every page shares. */
+
+:root {
+  --indigo: #222a68;
+  --indigo-dark: #171d51;
+  --coral: #f07859;
+  --lime: #d5e66c;
+  --sand: #f5eedf;
+  --paper: #fffdf8;
+  --ink: #242424;
+  --muted: #68685f;
+  --line: rgba(34, 42, 104, 0.14);
+  --shadow: 0 18px 50px rgba(32, 35, 58, 0.12);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "DM Sans", sans-serif;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  button {
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--indigo);
+    outline-offset: 3px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.page-enter {
+  animation: page-in 0.42s ease both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  text-align: start;
+  flex-shrink: 0;
+}
+
+.logo-mark {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--coral);
+}
+
+.logo-mark svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.logo-mark path,
+.logo-mark circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.logo-mark path:first-child {
+  stroke-width: 3;
+}
+.logo-mark circle {
+  fill: var(--lime);
+  stroke: var(--indigo);
+}
+
+.logo-type {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--indigo);
+}
+
+.logo-type strong {
+  font-size: 17px;
+  letter-spacing: 0.13em;
+}
+.logo-type span {
+  font:
+    700 16px "Noto Sans Arabic",
+    sans-serif;
+}
+.logo-light .logo-type {
+  color: white;
+}
+.logo-light .logo-mark circle {
+  stroke: white;
+}
+
+.button {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 21px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: 0.22s ease;
+}
+
+.button:hover {
+  transform: translateY(-2px);
+}
+.button-primary {
+  background: var(--coral);
+  color: white;
+  box-shadow: 0 8px 18px rgba(240, 120, 89, 0.25);
+}
+.button-primary:hover {
+  background: #e26a4c;
+}
+.button-secondary {
+  border: 1px solid var(--indigo);
+  color: var(--indigo);
+}
+.button-quiet {
+  border-bottom: 1px solid var(--indigo);
+  border-radius: 0;
+  padding: 0 2px;
+  min-height: 38px;
+  color: var(--indigo);
+}
+.button-light {
+  background: white;
+  color: var(--indigo);
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--indigo);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+  font-weight: 700;
+}
+.eyebrow > span {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--lime);
+}
+.eyebrow.light {
+  color: rgba(255, 255, 255, 0.65);
+}

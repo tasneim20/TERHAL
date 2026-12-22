@@ -1,0 +1,440 @@
+/* Every screen-size rule, kept together and last, so it still wins. */
+
+@media (min-width: 1720px) {
+  .site-header,
+  .hero {
+    max-width: 1750px;
+  }
+  .hero {
+    min-height: 705px;
+    grid-template-columns: 0.9fr 1.1fr;
+    padding-inline-start: 90px;
+    padding-inline-end: 90px;
+  }
+  .hero-copy h1 {
+    font-size: 88px;
+  }
+  .hero-visual {
+    height: 610px;
+  }
+  .photo-frame {
+    inset-left: 9%;
+    inset-right: 7%;
+  }
+  .categories {
+    max-width: 1600px;
+    height: 82px;
+    gap: 75px;
+  }
+  .steps {
+    min-height: 154px;
+    gap: 6vw;
+  }
+  .workspace-grid {
+    grid-template-columns: 330px minmax(720px, 1fr) 380px;
+  }
+  .trip-sidebar {
+    padding: 23px 21px 17px;
+  }
+  .layer-tabs button {
+    padding: 10px;
+  }
+  .route-list button {
+    min-height: 65px;
+  }
+  .spot-card {
+    width: 510px;
+    height: 218px;
+    grid-template-columns: 165px 1fr;
+    inset-inline-start: 25px;
+    bottom: 24px;
+  }
+  .spot-content {
+    padding: 17px;
+  }
+  .spot-top h2 {
+    font-size: 18px;
+  }
+  .spot-content > p {
+    font-size: 9px;
+  }
+  .workspace-chat {
+    grid-template-rows: 67px 1fr auto 61px;
+  }
+  .workspace-messages {
+    padding: 20px;
+  }
+  .workspace-messages .bubble {
+    font-size: 11px;
+    padding: 11px 13px;
+  }
+  .destination-shell {
+    max-width: 1640px;
+  }
+  .destination-hero {
+    height: 540px;
+  }
+  .itinerary-body {
+    max-width: 1580px;
+    grid-template-columns: 360px 1fr;
+  }
+  .timeline-card {
+    min-height: 110px;
+    grid-template-columns: 120px 1fr 45px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .main-nav {
+    display: none;
+  }
+  .hero {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .hero-copy {
+    padding-inline-start: 0;
+  }
+  .workspace-grid {
+    grid-template-columns: 245px minmax(470px, 1fr);
+  }
+  .workspace-chat {
+    position: absolute;
+    z-index: 30;
+    inset-inline-end: 0;
+    top: 66px;
+    bottom: 0;
+    width: 320px;
+    transform: translateX(105%);
+    box-shadow: -12px 0 35px rgba(30, 30, 30, 0.12);
+  }
+  .workspace-chat.open {
+    transform: none;
+  }
+  .floating-chat {
+    display: flex;
+  }
+  .destination-content {
+    grid-template-columns: 1fr 300px;
+    gap: 30px;
+  }
+  .nearby-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .itinerary-summary {
+    gap: 13px;
+  }
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    height: 66px;
+    padding: 0 18px;
+  }
+  .site-header .logo-type span {
+    display: none;
+  }
+  .header-actions {
+    display: none;
+  }
+  .mobile-menu {
+    display: block;
+    color: var(--indigo);
+  }
+  .hero {
+    min-height: auto;
+    padding: 40px 20px 25px;
+    display: block;
+  }
+  .hero-copy h1 {
+    font-size: 48px;
+  }
+  .hero-copy > p {
+    font-size: 15px;
+  }
+  .hero-visual {
+    height: 390px;
+    margin-top: 35px;
+  }
+  .photo-frame {
+    inset-left: 0;
+  }
+  .journey-card {
+    inset-inline-end: -5px;
+  }
+  .categories {
+    height: auto;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .steps {
+    padding: 24px 20px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+  .strip-title {
+    width: 100%;
+  }
+  .step {
+    min-width: calc(50% - 10px);
+  }
+  .onboarding {
+    height: auto;
+    min-height: 100vh;
+    display: block;
+  }
+  .onboarding-aside {
+    min-height: 320px;
+    padding: 24px;
+  }
+  .aside-intro {
+    margin: 45px 0 20px;
+  }
+  .aside-intro h1 {
+    font-size: 40px;
+  }
+  .ai-orbit {
+    display: none;
+  }
+  .conversation {
+    min-height: 690px;
+  }
+  .conversation-head {
+    padding: 0 20px;
+  }
+  .progress span {
+    display: none;
+  }
+  .chat-body,
+  .chat-composer {
+    width: calc(100% - 30px);
+  }
+  .quick-grid {
+    margin-inline-start: 0;
+    grid-template-columns: 1fr;
+  }
+  .onboarding-footer {
+    padding: 12px 15px;
+  }
+  .onboarding-footer p {
+    display: none;
+  }
+  .onboarding-footer .button {
+    width: 100%;
+  }
+  .app-header {
+    padding: 0 13px;
+  }
+  .app-header .logo-type,
+  .app-trip {
+    display: none;
+  }
+  .app-header nav {
+    margin-inline-start: 20px;
+  }
+  .workspace {
+    min-height: 760px;
+  }
+  .workspace-grid {
+    grid-template-columns: 1fr;
+    height: calc(100vh - 66px);
+  }
+  .trip-sidebar {
+    position: absolute;
+    z-index: 15;
+    inset-inline-start: 10px;
+    top: 76px;
+    width: 210px;
+    max-height: 285px;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+  }
+  .trip-title,
+  .trip-meta,
+  .route-list-head,
+  .route-list,
+  .view-itinerary {
+    display: none;
+  }
+  .layer-tabs {
+    grid-template-columns: 1fr;
+  }
+  .layer-tabs button {
+    background: white;
+  }
+  .map-region {
+    grid-column: 1;
+  }
+  .map-topbar {
+    inset-inline-start: 230px;
+  }
+  .location-pill small {
+    display: none;
+  }
+  .spot-card {
+    height: 178px;
+    grid-template-columns: 105px 1fr;
+  }
+  .spot-content > p {
+    display: none;
+  }
+  .why {
+    margin-top: 8px;
+  }
+  .workspace-chat {
+    width: min(340px, 92vw);
+  }
+  .destination-shell {
+    padding: 13px;
+  }
+  .destination-hero {
+    height: 470px;
+  }
+  .destination-overlay {
+    inset-inline-start: 20px;
+    bottom: 25px;
+  }
+  .destination-overlay h1 {
+    font-size: 43px;
+  }
+  .destination-stats {
+    gap: 17px;
+  }
+  .destination-content {
+    padding: 35px 8px;
+    grid-template-columns: 1fr;
+  }
+  .destination-content article h2 {
+    font-size: 29px;
+  }
+  .nearby-row {
+    padding: 22px 8px;
+    grid-template-columns: 1fr;
+  }
+  .itinerary-head {
+    padding: 30px 22px;
+    display: block;
+  }
+  .itinerary-head h1 {
+    font-size: 35px;
+  }
+  .itinerary-summary {
+    margin-top: 25px;
+    flex-wrap: wrap;
+  }
+  .itinerary-body {
+    padding: 16px;
+    grid-template-columns: 1fr;
+  }
+  .day-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .day-nav > button {
+    min-height: 60px;
+    grid-template-columns: 1fr;
+  }
+  .day-nav button div,
+  .trip-note {
+    display: none;
+  }
+  .timeline-panel > header {
+    padding: 13px;
+  }
+  .timeline {
+    padding: 12px 9px;
+  }
+  .timeline-stop {
+    grid-template-columns: 42px 25px 1fr;
+    gap: 5px;
+  }
+  .timeline-stop::before {
+    inset-inline-start: 59px;
+  }
+  .timeline-card {
+    grid-template-columns: 1fr 28px;
+  }
+  .timeline-thumb {
+    display: none;
+  }
+}
+
+.landing { background: var(--sand); }
+.logo-type strong { font-family: "DM Sans:Bold", "DM Sans", sans-serif; font-variation-settings: "opsz" 14; }
+.logo-type span { font-family: "Noto Sans Arabic:Bold", "Noto Sans Arabic", sans-serif; font-variation-settings: "wdth" 100; }
+.hero-copy h1 { font-family: "DM Sans:Bold", "DM Sans", sans-serif; font-weight: 700; font-variation-settings: "opsz" 14; }
+.hero-copy h1 em { font: inherit; color: inherit; }
+.hero-copy > p { font-family: "DM Sans:Regular", "DM Sans", sans-serif; font-variation-settings: "opsz" 14; }
+.hero-actions { flex-wrap: wrap; gap: 12px; }
+.editorial-art { inset: 0; border-radius: 0; background: none; box-shadow: none; display: grid; place-items: center; }
+.editorial-art::after { content: none; }
+.editorial-art img { position: relative; z-index: 1; object-fit: contain; object-position: center; }
+.editorial-fallback { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 24px; background: var(--sand); color: var(--indigo); font-weight: 700; }
+.editorial-art img:not([hidden]) + .editorial-fallback { visibility: hidden; }
+.workspace { height: 100dvh; }
+.workspace-grid { height: calc(100% - 66px); }
+.workspace-grid.chat-closed { grid-template-columns: 270px minmax(0, 1fr); }
+.workspace-layer-toggle { display: none; }
+.floating-chat { top: auto; bottom: 15px; min-height: 44px; font-size: 14px; }
+.timeline-card > div { min-width: 0; overflow-wrap: anywhere; }
+.stop-reorder button { min-height: 44px; width: auto; padding-inline: 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--indigo); font-size: 14px; }
+.stop-reorder button:disabled { opacity: .5; cursor: not-allowed; }
+.workspace-composer:focus-within { outline: 2px solid var(--indigo); outline-offset: 2px; }
+.workspace-composer input:focus-visible { outline: 0; }
+.workspace-messages { overflow-wrap: anywhere; }
+.add-destination { min-height: 44px; }
+.destination-overlay { inset-inline-end: 16px; }
+.destination-overlay h1 { overflow-wrap: anywhere; }
+
+@media (min-width: 1101px) and (max-width: 1350px) {
+  .workspace-grid { grid-template-columns: 240px minmax(0, 1fr) 280px; }
+}
+@media (max-width: 1100px) {
+  .mobile-menu { display: grid; place-items: center; width: 44px; height: 44px; }
+  .workspace-grid, .workspace-grid.chat-closed { grid-template-columns: 235px minmax(0, 1fr); }
+  .workspace-chat { top: 0; bottom: 0; max-width: 100%; }
+  .workspace-grid { position: relative; }
+  .workspace-chat header button, .workspace-composer button { min-width: 44px; min-height: 44px; }
+  .workspace-messages .bubble, .workspace-composer input, .suggested-prompts button { font-size: 14px; }
+  .suggested-prompts button { min-height: 44px; }
+  .map-region .spot-card { width: min(420px, calc(100% - 32px)); }
+}
+@media (max-width: 767px) {
+  .workspace { min-height: 100dvh; height: auto; overflow: visible; padding-bottom: env(safe-area-inset-bottom); }
+  .workspace-grid, .workspace-grid.chat-closed { display: flex; flex-direction: column; height: auto; }
+  .workspace-layer-toggle { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; text-align: start; color: var(--indigo); background: var(--paper); font-weight: 700; }
+  .trip-sidebar { display: none; position: static; width: auto; max-height: none; border-radius: 0; box-shadow: none; border: 0; }
+  .trip-sidebar.layers-open { display: flex; }
+  .trip-sidebar .trip-title, .trip-sidebar .trip-meta, .trip-sidebar .route-list-head, .trip-sidebar .view-itinerary { display: flex; }
+  .trip-sidebar .route-list, .trip-sidebar .layer-tabs { display: grid; }
+  .layer-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .layer-tabs button strong, .route-list button strong { font-size: 14px; }
+  .layer-tabs button, .view-itinerary { min-height: 44px; }
+  .map-region { min-height: clamp(440px, 67dvh, 690px); display: flex; flex-direction: column; }
+  .map-canvas { position: relative; inset: auto; min-height: 330px; flex: 1; }
+  .map-topbar { inset-inline-start: 10px; inset-inline-end: 10px; }
+  .map-controls button, .map-reset { min-height: 44px; min-width: 44px; }
+  /* Taller touch targets push the controls down, so the reset clears them. */
+  .map-reset { top: 212px; }
+  .map-region .spot-card { position: relative; inset: auto; width: auto; margin: 10px; height: auto; min-height: 150px; grid-template-columns: minmax(65px, 24%) minmax(0, 1fr); }
+  .spot-top h2 { font-size: 16px; overflow-wrap: anywhere; }
+  .spot-top button, .spot-actions button { min-height: 44px; }
+  .spot-actions { flex-wrap: wrap; }
+  .floating-chat { position: static; align-self: end; margin: 0 10px 10px; }
+  .workspace-chat, .workspace-chat.open { position: static; width: auto; min-height: 325px; max-height: 520px; transform: none; box-shadow: none; }
+  .hero-visual { height: clamp(250px, 86vw, 490px); }
+  .hero-copy h1 { font-size: clamp(37px, 10.5vw, 52px); }
+  .conversation-head, .onboarding-footer, .chat-composer { min-width: 0; }
+  .app-header nav { margin-inline-start: 8px; }
+  .app-header nav button { min-height: 44px; font-size: 14px; padding-inline: 9px; }
+  .nearby-row button, .timeline-panel > header button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .page-enter, .conversation .bubble { animation: none; }
+  .workspace-chat { transition: none; }
+}

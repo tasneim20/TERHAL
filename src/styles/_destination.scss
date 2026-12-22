@@ -1,0 +1,231 @@
+/* One stop, in full. */
+
+/* Destination */
+.destination {
+  min-height: 100vh;
+  background: var(--paper);
+}
+.destination-shell {
+  max-width: 1320px;
+  margin: auto;
+  padding: 17px 34px 35px;
+}
+.back-to-map {
+  margin: 0 0 13px;
+  color: #76756e;
+  font-size: 10px;
+}
+.destination-hero {
+  position: relative;
+  height: 430px;
+  overflow: hidden;
+  background: #777;
+}
+.destination-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(19, 24, 66, 0.8), rgba(19, 24, 66, 0.08) 70%),
+    linear-gradient(0deg, rgba(19, 24, 66, 0.4), transparent 50%);
+}
+.destination-hero > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+}
+.destination-overlay {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 5%;
+  bottom: 35px;
+  color: white;
+}
+.destination-tag {
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  background: var(--coral);
+  font-size: 9px;
+  font-weight: 700;
+}
+.destination-overlay > p {
+  margin: 17px 0 4px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.destination-overlay h1 {
+  margin: 0 0 20px;
+  font-size: clamp(43px, 5vw, 69px);
+  letter-spacing: -0.05em;
+}
+.destination-stats {
+  display: flex;
+  gap: 35px;
+}
+.destination-stats span {
+  color: rgba(255, 255, 255, 0.63);
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.destination-stats b {
+  display: block;
+  margin-bottom: 3px;
+  color: white;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.add-destination {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: 25px;
+  top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 13px;
+  border-radius: 5px;
+  background: white;
+  color: var(--indigo);
+  font-size: 9px;
+  font-weight: 700;
+}
+.add-destination.added {
+  background: var(--lime);
+}
+.destination-content {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 75px;
+  padding: 52px 6% 38px;
+}
+.destination-content article h2 {
+  max-width: 650px;
+  margin: 12px 0 16px;
+  color: var(--indigo);
+  font-size: 35px;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.destination-content .lead {
+  max-width: 680px;
+  color: #65645d;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.recommendation {
+  max-width: 680px;
+  margin-top: 28px;
+  padding: 17px;
+  display: flex;
+  gap: 12px;
+  background: var(--sand);
+  color: var(--coral);
+  border-inline-start: 3px solid var(--coral);
+}
+.recommendation strong {
+  color: var(--indigo);
+  font-size: 11px;
+}
+.recommendation p {
+  margin: 4px 0 0;
+  color: #6b6a63;
+  font-size: 10px;
+  line-height: 1.55;
+}
+.visit-card {
+  padding: 24px;
+  background: var(--indigo);
+  color: white;
+}
+.visit-card h3 {
+  margin: 0 0 18px;
+  font-size: 15px;
+}
+.visit-card > div {
+  display: flex;
+  gap: 11px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.visit-card > div > span {
+  color: var(--lime);
+  font: italic 600 18px "Playfair Display";
+}
+.visit-card p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 9px;
+  line-height: 1.4;
+}
+.visit-card strong {
+  display: block;
+  margin-bottom: 3px;
+  color: white;
+  font-size: 10px;
+}
+.visit-card > button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  background: var(--lime);
+  color: var(--indigo);
+  font-size: 9px;
+  font-weight: 700;
+}
+.nearby-row {
+  padding: 25px 6%;
+  display: grid;
+  grid-template-columns: 1.3fr repeat(3, 1fr);
+  gap: 10px;
+  border-top: 1px solid var(--line);
+}
+.nearby-row h2 {
+  margin: 5px 0 0;
+  color: var(--indigo);
+  font-size: 18px;
+}
+.nearby-row > button {
+  padding: 11px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #dfdcd4;
+  text-align: start;
+}
+.nearby-row > button > span {
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sand);
+  color: var(--coral);
+  font-size: 8px;
+  font-weight: 700;
+}
+.nearby-row button strong {
+  display: block;
+  font-size: 9px;
+}
+.nearby-row button small {
+  display: block;
+  margin-top: 2px;
+  color: #99978f;
+  font-size: 7px;
+}
+.nearby-row button svg {
+  margin-inline-start: auto;
+  color: var(--indigo);
+}

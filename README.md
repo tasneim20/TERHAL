@@ -14,6 +14,21 @@ Without configuration, the Paris sample trip runs as a local preview without liv
 
 Images are stored with Git LFS. Run `git lfs pull` after cloning, and enable Git LFS in the Vercel project settings, or the Paris photo falls back to simple artwork.
 
+## Styles
+
+`src/styles/` holds the app's own CSS, as Sass partials, one per part of the
+product: `_base`, `_landing`, `_onboarding`, `_workspace`, `_destination`,
+`_itinerary`, `_responsive`, `_trips`, `_language`. `main.scss` lists them in
+order, and that order is the cascade, so it is not rearranged casually.
+
+Screen-size rules live together in `_responsive.scss` rather than beside the
+part they adjust, because moving one of them changes which rule wins.
+
+`src/index.css` keeps only the font loading and `@import "tailwindcss"`, which
+Tailwind's own plugin reads. Tailwind utilities are still available in markup,
+and are used for one-off layout; anything a component needs more than once
+belongs in a partial.
+
 ## The map
 
 The workspace shows a real street map, drawn by [Leaflet](https://leafletjs.com)
