@@ -1,21 +1,23 @@
-import { allSpots, findLayer, findSpot } from "@/features/destinations/catalog";
-import { initialStops, sampleDays } from "@/features/trips/sampleTrip";
+import type { Trip } from "@/types/journey";
 
-export function getOrderedStops(day: number, saved: string[], order: string[] = []) {
-  const currentDay = sampleDays[day - 1];
-  const dayStops = currentDay.stops.flatMap((stop) => {
-    const spot = allSpots.find(({ name }) => name === stop[1]);
-    return spot && saved.includes(spot.id) ? [{ spot, stop }] : [];
+/** Spot ids for each day, in visiting order. */
+export type Plan = string[][];
+
+function minutesOfDay(time: string) {
+  const [, hour, minute, half] = /^(\d+):(\d+) (AM|PM)$/.exec(time) ?? [];
+  return hour ? (Number(hour) % 12) * 60 + Number(minute) + (half === "PM" ? 720 : 0) : 0;
+}
+
+/** Removes a planned stop, or puts it back on its original day (day 1 for extras) by time. */
+export function togglePlanStop(trip: Trip, plan: Plan, id: string): Plan {
+  if (plan.some((day) => day.includes(id))) return plan.map((day) => day.filter((item) => item !== id));
+  const timeOf = (spotId: string) => minutesOfDay(trip.spots.find((spot) => spot.id === spotId)?.time ?? "");
+  const home = Math.max(0, trip.days.findIndex((day) => day.spotIds.includes(id)));
+  return plan.map((day, index) => {
+    if (index !== home) return day;
+    const later = day.findIndex((item) => timeOf(item) > timeOf(id));
+    return later < 0 ? [...day, id] : [...day.slice(0, later), id, ...day.slice(later)];
   });
-  if (day === 1) {
-    for (const id of saved.filter((value) => !initialStops.includes(value))) {
-      const spot = findSpot(id);
-      if (spot) dayStops.push({ spot, stop: [spot.time, spot.name, spot.description, spot.duration, findLayer(spot)] });
-    }
-  }
-  const orderedStops = order.flatMap((id) => dayStops.filter(({ spot }) => spot.id === id));
-  orderedStops.push(...dayStops.filter(({ spot }) => !order.includes(spot.id)));
-  return orderedStops;
 }
 
 export function moveStop(ids: string[], from: number, to: number) {
@@ -23,4 +25,39 @@ export function moveStop(ids: string[], from: number, to: number) {
   const next = [...ids];
   [next[from], next[to]] = [next[to], next[from]];
   return next;
+}
+
+function dayDate(trip: Trip, index: number) {
+  if (!trip.startDate) return undefined;
+  const date = new Date(`${trip.startDate}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + index);
+  return date;
+}
+
+function format(date: Date, options: Intl.DateTimeFormatOptions) {
+  return date.toLocaleDateString("en-US", { ...options, timeZone: "UTC" });
+}
+
+/** Weekday and date of a zero-based day, or undefined when the trip has no dates. */
+export function dayLabels(trip: Trip, index: number) {
+  const date = dayDate(trip, index);
+  return date && {
+    weekday: format(date, { weekday: "short" }).toUpperCase(),
+    date: format(date, { month: "short", day: "numeric" }).toUpperCase(),
+  };
+}
+
+export function tripLength(trip: Trip) {
+  return trip.days.length === 1 ? "1 day" : `${trip.days.length} days`;
+}
+
+/** For example "May 14–16", or undefined when the trip has no dates. */
+export function tripDates(trip: Trip) {
+  const start = dayDate(trip, 0);
+  const end = dayDate(trip, trip.days.length - 1);
+  if (!start || !end) return undefined;
+  const first = format(start, { month: "short", day: "numeric" });
+  if (trip.days.length === 1) return first;
+  const sameMonth = start.getUTCMonth() === end.getUTCMonth();
+  return `${first}–${format(end, sameMonth ? { day: "numeric" } : { month: "short", day: "numeric" })}`;
 }

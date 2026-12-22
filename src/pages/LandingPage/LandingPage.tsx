@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useJourney } from "@/hooks/useJourney";
 import { usePageNavigation } from "@/hooks/usePageNavigation";
-import { layerData } from "@/features/destinations/catalog";
+import { layerData, layers } from "@/features/destinations/catalog";
 import type { Layer } from "@/types/journey";
 
 export function LandingPage() {
@@ -108,7 +108,7 @@ export function LandingPage() {
 
       <section className="how-strip">
         <div className="categories">
-          {(Object.keys(layerData) as Layer[]).map((key) => (
+          {layers.map((key) => (
             <button
               key={key}
               onClick={() => explore(key)}

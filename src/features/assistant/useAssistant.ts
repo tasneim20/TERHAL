@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { apiConfigured } from "@/services/api";
 import { sendAssistantMessage } from "@/services/assistant";
-import type { Layer } from "@/types/journey";
+import type { Spot, Trip } from "@/types/journey";
 
-export function useAssistant(layer: Layer, destinationId: string) {
+export function useAssistant(trip: Trip, spot: Spot) {
   const [messages, setMessages] = useState<{ text: string; author: "user" | "ai" }[]>([]);
   const [value, setValue] = useState("");
   const [status, setStatus] = useState("");
@@ -19,7 +19,9 @@ export function useAssistant(layer: Layer, destinationId: string) {
     setPending(true);
     setStatus("");
     try {
-      const reply = await sendAssistantMessage({ message, category: layer, destinationId }, controller.signal);
+      const reply = await sendAssistantMessage({
+        message, category: spot.layer, destinationId: spot.id, destinationName: spot.name, city: trip.city,
+      }, controller.signal);
       setMessages((current) => [...current, { text: message, author: "user" }, { text: reply, author: "ai" }]);
       setValue("");
     } catch (error) {

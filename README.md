@@ -8,23 +8,31 @@ pnpm dev
 pnpm exec tsc --noEmit && pnpm build
 ```
 
-Without configuration, the Paris flow runs as a local preview. Itinerary edits live in the open browser tab and reset on reload. Account features and live AI are not provided in this mode.
+Without configuration, the Paris sample trip runs as a local preview without live AI. Trips and their edits are saved in the browser (`localStorage`), so they survive a reload but do not sync between devices. Accounts are not provided.
+
+`#/trips` lists every trip saved in this browser, and opens, renames or deletes one. The twenty most recent are kept; beyond that the oldest makes room. Deleting the last one restores the Paris sample, so there is always a trip to open.
+
+Images are stored with Git LFS. Run `git lfs pull` after cloning, and enable Git LFS in the Vercel project settings, or the Paris photo falls back to simple artwork.
 
 ## Frontend structure
 
-- `src/pages/` contains the existing Landing, Onboarding, Workspace, Destination Details, and Itinerary screens.
+- `src/pages/` contains the existing Landing, Onboarding, Trips, Workspace, Destination Details, and Itinerary screens.
 - `src/routes/` uses React Router Data mode with hash URLs, so existing `#/workspace` and `#/destination/:destinationId` bookmarks still work on static hosts.
 - `src/layouts/`, `src/components/`, and `src/hooks/` contain reusable view and navigation code.
 - `src/features/` contains onboarding preferences, the companion, the destination catalog, map UI, the itinerary model, and the sample trip.
-- `src/store/` keeps shared itinerary and map selection state in memory. `src/assets/` resolves the existing files in `public/assets/`.
+- `src/store/` holds the saved trips, the open trip's day plan, and the map selection, and saves them in the browser. `src/assets/` resolves the existing files in `public/assets/`.
 
-Dashboard, Trips, Favorites, Profile, and sign-in screens do not exist in the current frontend and are not registered as placeholder routes.
+Dashboard, Favorites, Profile, and sign-in screens do not exist in the current frontend and are not registered as placeholder routes.
 
-## Connect the Gemini assistant
+## Connect Gemini
 
-The project includes a small Vercel serverless function at `api/assistant/messages.ts`.
-It keeps the Gemini key on the server and exposes the existing `POST /assistant/messages`
-contract to the React application. It is intentionally not a database or a full backend.
+Two small Vercel serverless functions keep the Gemini key on the server:
+
+- `api/trips/generate.ts` turns the onboarding answers into a 1 to 5 day trip for any city.
+- `api/assistant/messages.ts` answers questions in the companion panel.
+
+They are intentionally not a database or a full backend. Place details and map positions come
+from the model and should be checked before travel.
 
 1. Create a Gemini API key in Google AI Studio. If the account is eligible for Gemini's
    free tier, do not enable billing.
@@ -32,9 +40,9 @@ contract to the React application. It is intentionally not a database or a full 
 3. In Vercel's environment variables, add `GEMINI_API_KEY` with the secret key and set
    `VITE_API_BASE_URL` to `/api`. Optionally set `GEMINI_MODEL`; it defaults to
    `gemini-3.5-flash-lite`.
-4. Redeploy. The assistant panel will then call the same-origin serverless function.
+4. Redeploy. Onboarding and the assistant panel will then call the same-origin functions.
 
-The function limits a browser address to 12 requests per ten minutes as a lightweight
+The functions limit an address to 12 messages and 5 new trips per ten minutes as a lightweight
 guardrail for a portfolio deployment. It is not intended as production-grade abuse
 protection. Never expose `GEMINI_API_KEY` through a `VITE_` variable, source file, or
 Git repository.
@@ -49,12 +57,12 @@ GEMINI_API_KEY=your_Gemini_key
 ```
 
 Restart the Vite preview after saving the file. The local preview then uses the same
-`/api/assistant/messages` route as the deployed portfolio site.
+`/api` routes as the deployed portfolio site.
 
 ## Connect another external API
 
 Copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL` to the backend's public versioned REST base, for example `https://api.example.com/v1`. Restart Vite or rebuild the deployed frontend after changing it. This value is public; never put tokens, database URLs, or provider secrets in a `VITE_` variable.
 
-The centralized Axios client in `src/services/api.ts` handles configuration, timeout, credentialed requests, and user-facing failures. It accepts HTTPS endpoints (HTTP is permitted for loopback development). The **proposed** first contract is `POST /assistant/messages`, receiving JSON `{ message, category, destinationId }` and returning `{ reply: string }`. Category identifiers are `food`, `nature`, `history`, and `activity`. Until the external service implements this contract, keep the URL unset.
+The centralized Axios client in `src/services/api.ts` handles configuration, timeout, credentialed requests, and user-facing failures. It accepts HTTPS endpoints (HTTP is permitted for loopback development). The backend must implement two endpoints. `POST /trips/generate` receives `TripRequest` and returns `{ trip: Trip }` (both in `src/types/journey.ts`). The assistant contract is `POST /assistant/messages`, receiving JSON `{ message, category, destinationId, destinationName, city }` and returning `{ reply: string }`. Category identifiers are `food`, `nature`, `history`, and `activity`. Until the external service implements these contracts, keep the URL unset.
 
 For credentialed browser requests, the backend must allow the exact web origin through CORS and configure cookies and CSRF protection to match its deployment. Authentication, trips, favorites, profile, and database persistence remain backend integration work. Keep the REST contract independent of browser-specific UI or storage so an eventual React Native client can use the same endpoints with a backend-supported mobile auth flow.
