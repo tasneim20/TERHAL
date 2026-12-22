@@ -1,4 +1,4 @@
-import { createHashRouter } from "react-router";
+import { createBrowserRouter } from "react-router";
 import { LanguageHome, LanguageLayout } from "@/layouts/LanguageLayout";
 import { RootLayout } from "@/layouts/RootLayout";
 import { LandingPage } from "@/pages/LandingPage/LandingPage";
@@ -8,7 +8,16 @@ const page = (load: () => Promise<Record<string, React.ComponentType>>, name: st
   Component: (await load())[name],
 });
 
-export const router = createHashRouter([
+/**
+ * Addresses made while the app lived behind a "#" — bookmarks, links already
+ * sent — still name a page. Read it before the router does, and the address
+ * becomes a plain path without a redirect the reader can see.
+ */
+if (window.location.hash.startsWith("#/")) {
+  window.history.replaceState(null, "", window.location.hash.slice(1));
+}
+
+export const router = createBrowserRouter([
   {
     Component: RootLayout,
     children: [
