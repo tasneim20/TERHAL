@@ -13,31 +13,69 @@ type Interaction = {
   steps?: { type?: string; content?: { type?: string; text?: string }[] }[];
 };
 
-/** Calls the Gemini Interactions API and returns the model's text. Throws on any failure. */
+/** Gemini is briefly unavailable or rate limited; the same request may succeed shortly. */
+const RETRYABLE = new Set([429, 500, 502, 503, 504]);
+const RETRY_DELAYS_MS = [700, 2_000];
+
+/** Reads the reason Gemini gives for a failure, for the server log only. */
+async function readError(upstream: Response): Promise<string> {
+  const body = await upstream.text().catch(() => "");
+  try {
+    // Google answers with an error object, or with an array holding one.
+    const parsed: unknown = JSON.parse(body);
+    const first = (Array.isArray(parsed) ? parsed[0] : parsed) as { error?: { message?: string } } | null;
+    const message = first?.error?.message;
+    if (message) return message.slice(0, 300);
+  } catch {
+    // Not JSON; fall back to the raw body below.
+  }
+  return body.replace(/\s+/g, " ").trim().slice(0, 300) || "no details";
+}
+
+/**
+ * Calls the Gemini Interactions API and returns the model's text. Throws on any
+ * failure, retrying while Gemini is overloaded and time remains.
+ */
 export async function askGemini(key: string, request: GeminiRequest): Promise<string> {
-  const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": key,
-      "Api-Revision": "2026-05-20",
+  const deadline = Date.now() + request.timeoutMs;
+  const body = JSON.stringify({
+    model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    input: request.input,
+    system_instruction: request.systemInstruction,
+    store: false,
+    generation_config: {
+      max_output_tokens: request.maxOutputTokens,
+      ...(request.thinkingLevel && { thinking_level: request.thinkingLevel }),
     },
-    body: JSON.stringify({
-      model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
-      input: request.input,
-      system_instruction: request.systemInstruction,
-      store: false,
-      generation_config: {
-        max_output_tokens: request.maxOutputTokens,
-        ...(request.thinkingLevel && { thinking_level: request.thinkingLevel }),
-      },
-      ...(request.schema && {
-        response_format: { type: "text", mime_type: "application/json", schema: request.schema },
-      }),
+    ...(request.schema && {
+      response_format: { type: "text", mime_type: "application/json", schema: request.schema },
     }),
-    signal: AbortSignal.timeout(request.timeoutMs),
   });
-  if (!upstream.ok) throw new Error(`Gemini responded with HTTP ${upstream.status}`);
+
+  let upstream: Response | undefined;
+  for (let attempt = 0; ; attempt++) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw new Error("Gemini did not respond in time");
+    upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": key,
+        "Api-Revision": "2026-05-20",
+      },
+      body,
+      signal: AbortSignal.timeout(remaining),
+    });
+    if (upstream.ok) break;
+
+    const reason = await readError(upstream);
+    const delay = RETRY_DELAYS_MS[attempt];
+    if (!RETRYABLE.has(upstream.status) || delay === undefined || Date.now() + delay >= deadline) {
+      throw new Error(`Gemini responded with HTTP ${upstream.status}: ${reason}`);
+    }
+    console.warn(`Gemini responded with HTTP ${upstream.status}, retrying: ${reason}`);
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
 
   const payload = await upstream.json() as Interaction;
   // Only model_output steps hold the answer; thought steps also carry text.
