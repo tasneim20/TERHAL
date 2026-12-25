@@ -46,14 +46,14 @@ function newSavedTrip(trip: Trip, selectedId = trip.days[0].spotIds[0]): SavedTr
 }
 
 /** The Paris sample, so a first visit has a trip to explore. */
-function sampleLibrary(text: Dictionary): TripLibrary {
-  const sample = newSavedTrip(sampleTrip(text), "market");
+function sampleLibrary(text: Dictionary, language: string): TripLibrary {
+  const sample = newSavedTrip(sampleTrip(text, language), "market");
   return { trips: [sample], currentId: sample.id };
 }
 
 export function JourneyProvider({ children }: { children: ReactNode }) {
   const { language, setLanguage, text } = useLanguage();
-  const [library, setLibrary] = useState(() => loadLibrary() ?? sampleLibrary(text));
+  const [library, setLibrary] = useState(() => loadLibrary() ?? sampleLibrary(text, language));
   useEffect(() => saveLibrary(library), [library]);
 
   // The sample is ours to word, so it follows the reader rather than staying
@@ -61,13 +61,13 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setLibrary((state) => {
       const translated = state.trips.map((saved) =>
-        saved.trip.source === "sample" ? { ...saved, trip: sampleTrip(text) } : saved,
+        saved.trip.source === "sample" ? { ...saved, trip: sampleTrip(text, language) } : saved,
       );
       return translated.some((saved, i) => saved !== state.trips[i])
         ? { ...state, trips: translated }
         : state;
     });
-  }, [text]);
+  }, [text, language]);
 
   const { trips, currentId } = library;
   const current = useMemo(
@@ -122,10 +122,10 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
     setLibrary((state) => {
       const trips = state.trips.filter((saved) => saved.id !== id);
       // Removing the last trip leaves the sample, so there is always a trip to open.
-      if (!trips.length) return sampleLibrary(text);
+      if (!trips.length) return sampleLibrary(text, language);
       return { trips, currentId: state.currentId === id ? trips[0].id : state.currentId };
     });
-  }, [text]);
+  }, [text, language]);
 
   const setSelected = useCallback(
     (spot: Spot) => {

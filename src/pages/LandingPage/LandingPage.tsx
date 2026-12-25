@@ -52,6 +52,9 @@ export function LandingPage() {
         <button className="min-h-11 px-3" onClick={() => explore()}>{text.nav.explore}</button>
         <button className="min-h-11 px-3" onClick={how}>{text.nav.howItWorks}</button>
         <button className="min-h-11 px-3" onClick={() => changePage("onboarding")}>{text.nav.getStarted}</button>
+        {/* The header's own switch is hidden at this width, and a reader who
+            lands in the wrong language needs a way out of it. */}
+        <LanguageSwitch className="language-switch min-h-11" />
       </nav>
       {notice && <p role="status" className="mx-auto max-w-5xl px-5 text-sm text-(--indigo)">{notice}</p>}
 
