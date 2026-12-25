@@ -146,3 +146,30 @@ Copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL` to the backend's
 The centralized Axios client in `src/services/api.ts` handles configuration, timeout, credentialed requests, and user-facing failures. It accepts HTTPS endpoints (HTTP is permitted for loopback development). The backend must implement two endpoints. `POST /trips/generate` receives `TripRequest` and returns `{ trip: Trip }` (both in `src/types/journey.ts`). The assistant contract is `POST /assistant/messages`, receiving JSON `{ message, category, destinationId, destinationName, city }` and returning `{ reply: string }`. Category identifiers are `food`, `nature`, `history`, and `activity`. Until the external service implements these contracts, keep the URL unset.
 
 For credentialed browser requests, the backend must allow the exact web origin through CORS and configure cookies and CSRF protection to match its deployment. Authentication, trips, favorites, profile, and database persistence remain backend integration work. Keep the REST contract independent of browser-specific UI or storage so an eventual React Native client can use the same endpoints with a backend-supported mobile auth flow.
+
+## Checks
+
+Every bug worth the name in this project showed up when the thing was run, not
+when the code was read: the sample trip that blocked the language switch, the
+map that threw away the reader's zoom, the saved trips that a new required
+field deleted. So the checks run the product, and each one that guards a past
+bug says so above itself.
+
+```bash
+npm run check      # types, unit tests, production build
+npm run test:e2e   # the same journeys a reader takes, in a browser
+```
+
+The unit tests cover the parts whose mistakes are quiet: what the two
+dictionaries promise each other, what survives being read back out of the
+browser's storage, and how a day's stops are reordered.
+
+The browser tests run on a desktop and a phone screen, against the dev server,
+with the map tiles served locally so a slow tile server never fails a build.
+They need a browser once:
+
+```bash
+npx playwright install chromium
+```
+
+GitHub Actions runs all of it on every pull request.

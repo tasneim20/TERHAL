@@ -28,11 +28,11 @@ const dayPlans: SampleId[][] = [
 ];
 
 /** The Paris sample, written in the language the visitor is reading. */
-export function sampleTrip(text: Dictionary): Trip {
+export function sampleTrip(text: Dictionary, language: string): Trip {
   const { city, country, note, days, spots } = text.sample;
   return {
     source: "sample",
-    language: text.locale,
+    language,
     city,
     country,
     note,
