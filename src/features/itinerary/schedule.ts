@@ -52,14 +52,19 @@ export function tripLength(trip: Trip, text: Dictionary) {
   return text.schedule.tripLength(trip.days.length);
 }
 
-/** For example "May 14–16", or undefined when the trip has no dates. */
+/**
+ * For example "May 14 – 16", or "14–16 مايو", or undefined when the trip has
+ * no dates.
+ *
+ * Each language puts the day, the month and the dash in its own order, so the
+ * range is asked for as a range rather than built out of two formatted dates:
+ * joining "14 مايو" to "16" by hand reads "14 مايو–16", which is not a date.
+ */
 export function tripDates(trip: Trip, locale: string) {
   const start = dayDate(trip, 0);
   const end = dayDate(trip, trip.days.length - 1);
   if (!start || !end) return undefined;
-  const first = format(start, locale, { month: "short", day: "numeric" });
-  if (trip.days.length === 1) return first;
-  const sameMonth = start.getUTCMonth() === end.getUTCMonth();
-  const last = format(end, locale, sameMonth ? { day: "numeric" } : { month: "short", day: "numeric" });
-  return `${first}–${last}`;
+  const options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", timeZone: "UTC" };
+  if (trip.days.length === 1) return format(start, locale, options);
+  return new Intl.DateTimeFormat(locale, options).formatRange(start, end);
 }
