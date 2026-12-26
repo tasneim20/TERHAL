@@ -23,6 +23,8 @@ const planned = (language: "ar" | "en") => ({
   }],
 });
 
+const saved = (language: "ar" | "en") => planned(language).trips[0];
+
 async function open(page, language: "ar" | "en", at: string) {
   await stubTiles(page);
   await page.addInitScript(([key, library]) =>
@@ -31,12 +33,42 @@ async function open(page, language: "ar" | "en", at: string) {
 }
 
 test.describe("a trip keeps the words it was written in", () => {
-  // A page was once half Arabic and half English: the reader's language on
-  // the headings, the trip's own language on everything inside them.
-  test("an Arabic trip turns the page around, even for an English reader", async ({ page }) => {
-    await open(page, "ar", "/en/workspace");
+  // Opening a trip from the list turns the page to its language: its places
+  // and notes cannot be translated without asking for the trip again, and a
+  // page was once half Arabic and half English because of it.
+  test("opening a trip in another language turns the page to it", async ({ page }) => {
+    await stubTiles(page);
+    const library = {
+      currentId: "english",
+      trips: [
+        { ...(saved("en") as Record<string, unknown>), id: "english" },
+        { ...(saved("ar") as Record<string, unknown>), id: "arabic" },
+      ],
+    };
+    await page.addInitScript(([key, value]) =>
+      localStorage.setItem(key as string, JSON.stringify(value)), [KEY, library]);
+
+    await page.goto("/en/trips");
+    await expectLanguage(page, "en");
+
+    await page.locator(".trip-cards > li", { hasText: "عمّان" })
+      .getByRole("button", { name: /Open trip|افتح الرحلة/ }).click();
+
+    await expect.poll(() => path(page)).toBe("/ar/itinerary");
     await expectLanguage(page, "ar");
     await expect(page.locator("body")).toContainText("عمّان");
+  });
+
+  // An address the reader arrived at is a choice of language already. A saved
+  // English trip was turning every /ar address back to /en, the home page
+  // included, where no trip is even shown.
+  test("but an address the reader typed is left alone", async ({ page }) => {
+    for (const at of ["/ar", "/ar/trips", "/ar/workspace", "/ar/itinerary"]) {
+      await open(page, "en", at);
+      await page.waitForTimeout(900);
+      expect(await path(page)).toBe(at);
+      await expectLanguage(page, "ar");
+    }
   });
 
   // Following the trip at every moment left a language button that did

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useEffect, useMemo, type ReactNode } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { swapLanguage } from "@/routes/paths";
 import { ar } from "./ar";
 import { en, type Dictionary } from "./en";
@@ -43,7 +43,6 @@ export function initialLanguage(): Language {
 
 export function LanguageProvider({ language, children }: { language: Language; children: ReactNode }) {
   const navigate = useNavigate();
-  const { pathname, search } = useLocation();
   const dir: LanguageState["dir"] = language === "ar" ? "rtl" : "ltr";
 
   // The address names the language, so the choice survives a shared link.
@@ -63,9 +62,17 @@ export function LanguageProvider({ language, children }: { language: Language; c
     document.documentElement.dir = dir;
   }, [language, dir]);
 
+  // Read the address as it stands when the language changes, not as it stood
+  // when this function was made. Opening a trip written in the other language
+  // moves the reader and changes the language in the same breath; with a
+  // remembered address the second move wrote over the first, and the reader
+  // was left on the page they had just left.
   const setLanguage = useCallback(
-    (next: Language) => navigate(swapLanguage(pathname, next) + search, { replace: true }),
-    [navigate, pathname, search],
+    (next: Language) => {
+      const { pathname: at, search: query } = window.location;
+      navigate(swapLanguage(at, next) + query, { replace: true });
+    },
+    [navigate],
   );
 
   const value = useMemo(
