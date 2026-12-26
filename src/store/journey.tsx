@@ -1,4 +1,4 @@
-import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { togglePlanStop, type Plan } from "@/features/itinerary/schedule";
 import { sampleTrip } from "@/features/trips/sampleTrip";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -77,14 +77,22 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
   const { trip, plan, selectedId } = current;
 
   // A planned trip carries its own words, and they cannot be translated
-  // without asking for the trip again. So the page follows the open trip,
-  // rather than showing Arabic places under English headings. The sample is
-  // written in whatever language is being read, so it never imposes one.
+  // without asking for the trip again. So opening one turns the page to its
+  // language, rather than showing Arabic places under English headings. The
+  // sample is written in whatever language is being read, so it imposes none.
+  //
+  // Only on opening. Following the trip at every moment left the reader with
+  // a language button that did nothing: it moved them, and the trip moved
+  // them straight back. After the trip has been opened the reader's own
+  // choice stands, even where it leaves its words in another language.
+  const languageImposedFor = useRef<string | undefined>(undefined);
   useEffect(() => {
+    if (languageImposedFor.current === currentId) return;
+    languageImposedFor.current = currentId;
     if (trip.source !== "sample" && isLanguage(trip.language) && trip.language !== language) {
       setLanguage(trip.language);
     }
-  }, [trip.source, trip.language, language, setLanguage]);
+  }, [currentId, trip.source, trip.language, language, setLanguage]);
 
   /** Applies a change to the open trip, leaving the other saved trips alone. */
   const updateCurrent = useCallback((change: (saved: SavedTrip) => SavedTrip) => {
