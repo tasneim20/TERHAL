@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
+import { useNavigate } from "react-router";
 import { useJourney } from "@/hooks/useJourney";
 import { useLanguage } from "@/hooks/useLanguage";
+import { isLanguage } from "@/i18n/LanguageProvider";
+import { pagePath } from "@/routes/paths";
 import { usePageNavigation } from "@/hooks/usePageNavigation";
 import { TripPageLayout } from "@/layouts/TripPageLayout";
 import { tripDates, tripLength } from "@/features/itinerary/schedule";
@@ -19,14 +22,25 @@ function savedOn(savedAt: number, locale: string) {
 export function TripsPage() {
   const { trips, currentId, openTrip, renameTrip, removeTrip } = useJourney();
   const changePage = usePageNavigation();
-  const { text } = useLanguage();
+  const navigate = useNavigate();
+  const { language, text } = useLanguage();
   const [renaming, setRenaming] = useState("");
   const [draft, setDraft] = useState("");
   const [confirming, setConfirming] = useState("");
 
-  const open = (id: string) => {
-    openTrip(id);
-    changePage("itinerary");
+  /**
+   * A planned trip carries its own words, which cannot be translated without
+   * asking for the trip again, so it is read in the language it was written
+   * in. Move to that language and to the trip's own page in one step: done
+   * as two, the moves raced and left the reader on the list they had just
+   * left. The sample is written in whatever language is being read, so it
+   * keeps the reader's.
+   */
+  const open = (saved: SavedTrip) => {
+    openTrip(saved.id);
+    const written = saved.trip.language;
+    const next = saved.trip.source !== "sample" && isLanguage(written) ? written : language;
+    navigate(pagePath(next, "itinerary"));
   };
   const startRename = (saved: SavedTrip) => {
     setConfirming("");
@@ -144,7 +158,7 @@ export function TripsPage() {
                   </div>
                 ) : (
                   <div className="trip-card-actions">
-                    <Button onClick={() => open(id)} icon="arrow">
+                    <Button onClick={() => open(saved)} icon="arrow">
                       {isCurrent ? text.trips.continue : text.trips.open}
                     </Button>
                     <Button variant="secondary" onClick={() => startRename(saved)} icon="wand">
