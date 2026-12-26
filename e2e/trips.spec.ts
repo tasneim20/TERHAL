@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectLanguage, stubTiles, switchLanguage } from "./helpers";
+import { expectLanguage, path, stubTiles, switchLanguage } from "./helpers";
 
 const KEY = "terhal.trips.v1";
 
@@ -37,6 +37,24 @@ test.describe("a trip keeps the words it was written in", () => {
     await open(page, "ar", "/en/workspace");
     await expectLanguage(page, "ar");
     await expect(page.locator("body")).toContainText("عمّان");
+  });
+
+  // Following the trip at every moment left a language button that did
+  // nothing: it moved the reader, and the trip moved them straight back.
+  test("but the reader can still change the language afterwards", async ({ page }) => {
+    await open(page, "ar", "/ar/workspace");
+    await expectLanguage(page, "ar");
+
+    await switchLanguage(page);
+    await expect.poll(() => path(page)).toBe("/en/workspace");
+    await expectLanguage(page, "en");
+
+    // And it stays: nothing pulls the reader back a moment later.
+    await page.waitForTimeout(1200);
+    expect(await path(page)).toBe("/en/workspace");
+
+    await switchLanguage(page);
+    await expect.poll(() => path(page)).toBe("/ar/workspace");
   });
 
   test("an English trip leaves an English reader alone", async ({ page }) => {
