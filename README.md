@@ -1,18 +1,59 @@
-# TERHAL web frontend
+<div align="center">
 
-This React + TypeScript + Vite workspace is the web client only. Express, Prisma, PostgreSQL, and provider credentials belong in a separately managed backend project.
+# ترحال · TERHAL
 
-```sh
-pnpm install
-pnpm dev
-pnpm exec tsc --noEmit && pnpm build
+### A travel planner that reads in Arabic and English, and puts the trip on a real map
+
+[![Checks](https://github.com/tasneim20/TERHAL/actions/workflows/checks.yml/badge.svg)](https://github.com/tasneim20/TERHAL/actions/workflows/checks.yml)
+[![React 19](https://img.shields.io/badge/React-19-087ea4)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6)](https://www.typescriptlang.org)
+[![Vite](https://img.shields.io/badge/Vite-8-646cff)](https://vite.dev)
+[![Gemini](https://img.shields.io/badge/Gemini-planned%20trips-1a73e8)](https://ai.google.dev)
+
+**153 automated tests** — 108 unit, and 45 in a real browser on a desktop and a phone screen.
+[See Checks](#checks).
+
+![The workspace: the trip's stops on the map, by layer and by day](docs/screenshot-workspace.jpg)
+
+</div>
+
+## What it does
+
+Tell it where you are going, for how long, and what you like, and Gemini plans the days:
+real places, in visiting order, with the time each one takes. From there the trip is yours
+to read and to change.
+
+- **A real map.** Every stop carries a latitude and longitude, drawn with Leaflet over
+  OpenStreetMap, joined in visiting order. Streets or satellite, whichever the reader wants.
+- **Read it a layer or a day at a time.** Food, nature, history, something active — or
+  "what am I doing on Tuesday?", which a layer cannot answer.
+- **Photographs of the places themselves**, from Google Places and Wikimedia, each credited
+  to whoever took it.
+- **A companion that knows this trip.** Ask it about a stop, or about travel at all, and it
+  answers from the itinerary in front of it and from written notes kept in the repository.
+- **Arabic and English, end to end** — the interface, the trips Gemini writes, the reading
+  direction, and the companion's answers, each in the language it was asked in.
+
+Nothing is required to try it: with no key configured, the Paris sample trip runs as a local
+preview. Trips are saved in the browser (`localStorage`), so they survive a reload but do not
+sync between devices, and there are no accounts.
+
+```bash
+npm install
+npm run dev
+npm run check      # types, unit tests, production build
 ```
 
-Without configuration, the Paris sample trip runs as a local preview without live AI. Trips and their edits are saved in the browser (`localStorage`), so they survive a reload but do not sync between devices. Accounts are not provided.
+Images are stored with Git LFS. Run `git lfs pull` after cloning, and enable Git LFS in the
+Vercel project settings, or the Paris photo falls back to simple artwork.
 
-`#/trips` lists every trip saved in this browser, and opens, renames or deletes one. The twenty most recent are kept; beyond that the oldest makes room. Deleting the last one restores the Paris sample, so there is always a trip to open.
+## The trips library
 
-Images are stored with Git LFS. Run `git lfs pull` after cloning, and enable Git LFS in the Vercel project settings, or the Paris photo falls back to simple artwork.
+`/ar/trips` and `/en/trips` list every trip saved in this browser, and open, rename or delete
+one. The twenty most recent are kept; beyond that the oldest makes room. Deleting the last one
+restores the Paris sample, so there is always a trip to open.
+
+![The itinerary, day by day](docs/screenshot-itinerary.jpg)
 
 ## Styles
 
@@ -271,10 +312,17 @@ map that threw away the reader's zoom, the saved trips that a new required
 field deleted. So the checks run the product, and each one that guards a past
 bug says so above itself.
 
+| Command | What it runs |
+| --- | --- |
+| `npm run check` | type checking, **108 unit tests**, and a production build |
+| `npm run test:e2e` | **45 browser tests**, each on a desktop and a phone screen, against the dev server |
+
 ```bash
 npm run check      # types, unit tests, production build
 npm run test:e2e   # the same journeys a reader takes, in a browser
 ```
+
+Both run in CI on every push and every pull request.
 
 The unit tests cover the parts whose mistakes are quiet: what the two
 dictionaries promise each other, what survives being read back out of the
