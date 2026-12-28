@@ -26,7 +26,7 @@ export function DestinationDetailsPage() {
           {text.destination.backToMap}
         </button>
         <section className="destination-hero">
-          <SpotImage spot={selected} />
+          <SpotImage spot={selected} box="hero" />
           <div className="destination-overlay">
             <span className="destination-tag">
               <Icon name={category.icon} size={15} /> {text.layers[selected.layer].label} · {selected.area}
