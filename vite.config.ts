@@ -42,7 +42,10 @@ function devApiRoute(route: string, handler: ApiHandler): Plugin {
         for await (const chunk of req) {
           const value = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
           size += value.length;
-          if (size > 20_000) return reject(413, "Request too large.");
+          // An assistant question carries the whole open itinerary, which a five
+          // day trip can write a long way into. The cap is only here to stop a
+          // runaway local request, so it sits well above a real one.
+          if (size > 200_000) return reject(413, "Request too large.");
           chunks.push(value);
         }
         let body: unknown;
