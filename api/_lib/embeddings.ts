@@ -24,7 +24,20 @@ export type EmbeddingPurpose = "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY";
 /** Gemini takes at most 100 texts at a time; well short of it leaves room for long passages. */
 const BATCH_SIZE = 50;
 const RETRYABLE = new Set([429, 500, 502, 503, 504]);
+
+/**
+ * How long to wait between tries. A question cannot wait, and has words to fall
+ * back on; building the index can wait, and has nothing else, so it waits out a
+ * quota that resets by the minute rather than giving up two seconds in.
+ */
 const RETRY_DELAYS_MS = [500, 1_500];
+export const PATIENT_RETRY_DELAYS_MS = [5_000, 15_000, 30_000, 60_000];
+
+export type EmbeddingOptions = {
+  /** How long the whole call may take, retries included. */
+  timeoutMs?: number;
+  retryDelaysMs?: number[];
+};
 
 type EmbedResponse = { embeddings?: { values?: number[] }[] };
 
@@ -33,6 +46,7 @@ async function embedBatch(
   texts: string[],
   purpose: EmbeddingPurpose,
   deadline: number,
+  retryDelaysMs: number[],
 ): Promise<number[][]> {
   const body = JSON.stringify({
     requests: texts.map((text) => ({
@@ -68,10 +82,11 @@ async function embedBatch(
       return vectors;
     }
 
-    const delay = RETRY_DELAYS_MS[attempt];
+    const delay = retryDelaysMs[attempt];
     if (!RETRYABLE.has(upstream.status) || delay === undefined || Date.now() + delay >= deadline) {
       throw new Error(`Embedding responded with HTTP ${upstream.status}`);
     }
+    console.warn(`Embedding responded with HTTP ${upstream.status}, waiting ${delay / 1_000}s to try again.`);
     await new Promise((resolve) => setTimeout(resolve, delay));
   }
 }
@@ -81,15 +96,15 @@ export async function embedTexts(
   key: string,
   texts: string[],
   purpose: EmbeddingPurpose,
-  timeoutMs = 8_000,
+  options: EmbeddingOptions = {},
 ): Promise<number[][]> {
   if (!texts.length) return [];
+  const { timeoutMs = 8_000, retryDelaysMs = RETRY_DELAYS_MS } = options;
   const deadline = Date.now() + timeoutMs;
   const vectors: number[][] = [];
   for (let start = 0; start < texts.length; start += BATCH_SIZE) {
-    vectors.push(
-      ...(await embedBatch(key, texts.slice(start, start + BATCH_SIZE), purpose, deadline)),
-    );
+    const batch = texts.slice(start, start + BATCH_SIZE);
+    vectors.push(...(await embedBatch(key, batch, purpose, deadline, retryDelaysMs)));
   }
   return vectors;
 }

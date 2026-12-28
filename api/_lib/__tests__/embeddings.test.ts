@@ -65,6 +65,26 @@ describe("asking Gemini for vectors", () => {
     expect(calls).toHaveLength(2);
   });
 
+  it("waits as long as it is told to between tries", async () => {
+    const calls = stubGemini(() => [
+      new Response("", { status: 429 }),
+      new Response("", { status: 429 }),
+      vectors(1),
+    ]);
+    const result = await embedTexts("key", ["a passage"], "RETRIEVAL_DOCUMENT", {
+      retryDelaysMs: [1, 1],
+    });
+    expect(result).toHaveLength(1);
+    expect(calls).toHaveLength(3);
+  });
+
+  it("stops once it has waited every time it was given", async () => {
+    const calls = stubGemini(() => [new Response("", { status: 429 }), new Response("", { status: 429 })]);
+    await expect(embedTexts("key", ["a passage"], "RETRIEVAL_DOCUMENT", { retryDelaysMs: [1] }))
+      .rejects.toThrow("HTTP 429");
+    expect(calls).toHaveLength(2);
+  });
+
   it("gives up on a refusal rather than retrying it", async () => {
     const calls = stubGemini(() => [new Response("", { status: 400 })]);
     await expect(embedTexts("key", ["a question"], "RETRIEVAL_QUERY")).rejects.toThrow("HTTP 400");
