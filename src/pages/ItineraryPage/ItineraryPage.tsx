@@ -102,7 +102,7 @@ export function ItineraryPage() {
                 </div>
                 <div className="timeline-card">
                   <div className="timeline-thumb">
-                    <SpotImage layer={spot.layer} position={`${30 + i * 18}% center`} />
+                    <SpotImage spot={spot} position={`${30 + i * 18}% center`} photos={false} />
                   </div>
                   <div>
                     <span>

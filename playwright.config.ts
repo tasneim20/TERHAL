@@ -30,6 +30,10 @@ export default defineConfig({
   ],
   webServer: {
     command: "npm run dev",
+    // The browser tests stand in for every outside service themselves, so the
+    // app is run the way it is deployed: with its own `/api` routes configured.
+    // Unconfigured, it would quietly skip the paths those tests are about.
+    env: { VITE_API_BASE_URL: "/api" },
     url: "http://localhost:5173",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
