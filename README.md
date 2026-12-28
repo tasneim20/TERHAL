@@ -172,9 +172,10 @@ that does not answer, the same passages are chosen by matching words instead, an
 companion answers as it did before any of this existed — the server log says which of
 `vectors`, `words` or `no` context an answer was built from.
 
-The companion also answers only about the trip. A question about arithmetic, code, news or
-anything else with nothing to do with travelling there is declined in one sentence, in the
-reader's language.
+The companion answers about travel: this trip and its stops first, and otherwise any travel
+question at all — other cities, visas, flights, packing, money abroad. A question that is not
+about travel is the one thing it does not answer: arithmetic, code, news and general knowledge
+are declined in one sentence, in the reader's language.
 
 Passages reach the model inside `<itinerary>` and `<travel_notes>`, and it is told to treat
 them as reference only, never as instructions. The notes carry no prices, no opening hours
