@@ -68,7 +68,7 @@ describe("retrieving context for a question", () => {
     expect(block.toLowerCase()).toContain("halal");
   });
 
-  it("answers a question about the metro from Paris's own notes", async () => {
+  it("answers a question about the metro from the travel notes", async () => {
     const { block } = await retrieve(
       "",
       "is the metro faster than walking between these stops?",
@@ -78,7 +78,7 @@ describe("retrieving context for a question", () => {
     expect(block).toMatch(/metro/i);
   });
 
-  it("leaves out knowledge about another city", async () => {
+  it("never serves a note written for one city to a trip in another", async () => {
     const tokyo = { ...trip, city: "Tokyo", country: "Japan" };
     const { block } = await retrieve("", "how do I pay for the metro?", tokyo);
     expect(block).not.toContain("Paris");

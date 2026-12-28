@@ -147,9 +147,11 @@ to search two places, and only what it finds is handed to Gemini as reference te
 - **The traveler's own itinerary.** Trips live in the browser, so the open plan travels with
   the question, and the stop being looked at is always included. This is what lets a question
   about "somewhere else that evening" be answered about that evening.
-- **`knowledge/`,** the written travel notes in this repository: `general/` serves every trip,
-  and a file under `cities/` serves only the city it names, so advice about Tokyo never
-  answers a question asked in Paris.
+- **`knowledge/`,** the written travel notes in this repository, in `general/`: the advice the
+  companion should give the same way on every trip — halal food and dietary needs, prayer,
+  transport, money, connectivity, safety, accessibility, children, weather. The cities
+  themselves are not written down; the model knows them, and a note that names a city is
+  served only to that city.
 
 `knowledge/README.md` says how a note is written. After changing one, rebuild the index:
 
@@ -169,6 +171,10 @@ Retrieval is never allowed to fail a question. With no index, no key, or an embe
 that does not answer, the same passages are chosen by matching words instead, and the
 companion answers as it did before any of this existed — the server log says which of
 `vectors`, `words` or `no` context an answer was built from.
+
+The companion also answers only about the trip. A question about arithmetic, code, news or
+anything else with nothing to do with travelling there is declined in one sentence, in the
+reader's language.
 
 Passages reach the model inside `<itinerary>` and `<travel_notes>`, and it is told to treat
 them as reference only, never as instructions. The notes carry no prices, no opening hours
