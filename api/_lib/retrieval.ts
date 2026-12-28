@@ -128,10 +128,10 @@ async function scoreByMeaning(
   const stopKey = fingerprint(stops);
   const cachedStops = stopVectorCache.get(stopKey);
   const [[questionVector], freshStops] = await Promise.all([
-    embedTexts(key, [question], "RETRIEVAL_QUERY", EMBEDDING_TIMEOUT_MS),
+    embedTexts(key, [question], "RETRIEVAL_QUERY", { timeoutMs: EMBEDDING_TIMEOUT_MS }),
     cachedStops
       ? Promise.resolve([])
-      : embedTexts(key, stops.map(passageText), "RETRIEVAL_DOCUMENT", EMBEDDING_TIMEOUT_MS),
+      : embedTexts(key, stops.map(passageText), "RETRIEVAL_DOCUMENT", { timeoutMs: EMBEDDING_TIMEOUT_MS }),
   ]);
   if (!questionVector) throw new Error("Embedding returned no vector for the question");
   const asked = toUnitLength(questionVector);

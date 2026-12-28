@@ -16,7 +16,12 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { encodeVector, readKnowledgeFile, type IndexedPassage } from "../api/_lib/knowledge.ts";
-import { EMBEDDING_DIMENSIONS, EMBEDDING_MODEL, embedTexts } from "../api/_lib/embeddings.ts";
+import {
+  EMBEDDING_DIMENSIONS,
+  EMBEDDING_MODEL,
+  embedTexts,
+  PATIENT_RETRY_DELAYS_MS,
+} from "../api/_lib/embeddings.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 
@@ -63,7 +68,10 @@ console.log(`Read ${passages.length} passages from ${files.length} files.`);
 const key = process.env.GEMINI_API_KEY;
 if (key) {
   try {
-    const vectors = await embedTexts(key, passages.map(embeddableText), "RETRIEVAL_DOCUMENT", 120_000);
+    const vectors = await embedTexts(key, passages.map(embeddableText), "RETRIEVAL_DOCUMENT", {
+      timeoutMs: 300_000,
+      retryDelaysMs: PATIENT_RETRY_DELAYS_MS,
+    });
     passages.forEach((passage, index) => {
       passage.vector = encodeVector(vectors[index]!);
     });
@@ -71,7 +79,10 @@ if (key) {
   } catch (error) {
     // Nothing is written on a failure: a half-embedded index is worse than none.
     console.error(`\nCould not embed the knowledge base: ${error instanceof Error ? error.message : error}`);
-    console.error("HTTP 400 usually means the key is wrong, and 403 that it cannot reach the embedding model.");
+    console.error(
+      "HTTP 429 is the free tier's quota, which resets by the minute, so try again shortly."
+        + " 400 usually means the key is wrong, and 403 that it cannot reach the embedding model.",
+    );
     process.exit(1);
   }
 } else {
