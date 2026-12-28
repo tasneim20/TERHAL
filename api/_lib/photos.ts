@@ -32,7 +32,12 @@ export type PhotoQuery = {
 const WIDTH = 900;
 /** How far from the stop a Wikipedia article may sit and still be about it. */
 const WIKI_RADIUS_M = 300;
-const TIMEOUT_MS = 6_000;
+/**
+ * Short on purpose. A card that is still waiting is a card showing artwork,
+ * and a source that has not answered in this long is not going to be the
+ * reason the reader waited.
+ */
+const TIMEOUT_MS = 3_500;
 
 async function readJson<T>(url: string, init?: RequestInit): Promise<T | undefined> {
   const response = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -156,17 +161,37 @@ export async function findWikiPhoto(query: PhotoQuery): Promise<Photo | undefine
   };
 }
 
-/** Google where there is a key, Wikimedia otherwise and where Google has none. */
-export async function findPhoto(key: string | undefined, query: PhotoQuery): Promise<Photo | undefined> {
-  if (key) {
-    const google = await findGooglePhoto(key, query).catch((error) => {
-      console.warn("Google Places photo lookup failed", error);
+export type Photos = {
+  /** What to show: Google's where there is one, Wikimedia's otherwise. */
+  photo?: Photo;
+  /** The other one, for a browser whose first photograph will not load. */
+  alternate?: Photo;
+};
+
+/**
+ * Both sources at once, rather than one and then the other.
+ *
+ * Asking Google first and Wikimedia only on its answer put two round trips end
+ * to end for every place Google does not know, which is exactly the place the
+ * reader waits longest for. Together they cost the slower of the two, and the
+ * Wikimedia one is free either way.
+ *
+ * Both are sent back. A signed address can expire between being handed over
+ * and being loaded, and a browser holding the other one already can put a
+ * photograph up without asking again.
+ */
+export async function findPhotos(key: string | undefined, query: PhotoQuery): Promise<Photos> {
+  const [google, wiki] = await Promise.all([
+    key
+      ? findGooglePhoto(key, query).catch((error) => {
+        console.warn("Google Places photo lookup failed", error);
+        return undefined;
+      })
+      : undefined,
+    findWikiPhoto(query).catch((error) => {
+      console.warn("Wikimedia photo lookup failed", error);
       return undefined;
-    });
-    if (google) return google;
-  }
-  return await findWikiPhoto(query).catch((error) => {
-    console.warn("Wikimedia photo lookup failed", error);
-    return undefined;
-  });
+    }),
+  ]);
+  return google ? { photo: google, alternate: wiki } : { photo: wiki };
 }

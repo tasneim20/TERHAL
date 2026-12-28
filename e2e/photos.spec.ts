@@ -7,12 +7,16 @@ const PICTURE = Buffer.from(
   "base64",
 );
 
-/** Stands in for both lookups: the function, and the photograph it points at. */
-async function stubPhotos(page: Page, photo: unknown) {
+/** Stands in for both lookups: the function, and the photographs it points at. */
+async function stubPhotos(page: Page, photo: unknown, alternate: unknown = null) {
   const asked: { name: string; lat: number; lng: number; language: string }[] = [];
   await page.route("**/api/places/photo", async (route) => {
     asked.push(route.request().postDataJSON());
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ photo }) });
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ photo, alternate }),
+    });
   });
   await page.route("https://photos.test/**", (route) =>
     route.fulfill({ status: 200, contentType: "image/png", body: PICTURE }));
@@ -69,4 +73,40 @@ test("asks about a stop once, however many cards show it", async ({ page }) => {
   await expect(page.locator(".spot-card .photo-credit")).toBeVisible();
 
   expect(asked.length).toBe(first);
+});
+
+test("puts the other source up when the first photograph will not load", async ({ page }) => {
+  // A signed address can expire between being found and being handed over.
+  const gone = { ...found, url: "https://photos.test/expired.png", credit: "Google", source: "google" };
+  const asked = await stubPhotos(page, gone, found);
+  await stubTiles(page);
+  await page.route("https://photos.test/expired.png", (route) => route.fulfill({ status: 403 }));
+  await page.goto("/en/workspace");
+
+  await expect(page.locator(".spot-card .spot-photo img")).toHaveAttribute("src", found.url);
+  await expect(page.locator(".spot-card .photo-credit")).toHaveText(found.credit);
+  // The other one came back with the first, so nothing is asked a second time.
+  expect(asked).toHaveLength(1);
+});
+
+test("keeps the artwork when neither photograph will load", async ({ page }) => {
+  await stubTiles(page);
+  await stubPhotos(page, { ...found, url: "https://photos.test/gone.png" });
+  await page.route("https://photos.test/gone.png", (route) => route.fulfill({ status: 404 }));
+  await page.goto("/en/workspace");
+  await expect(page.locator(".spot-card")).toBeVisible();
+  await expect(page.locator(".spot-card .photo-credit")).toHaveCount(0);
+});
+
+test("shows last visit's photograph with the page, without asking again", async ({ page }) => {
+  await stubTiles(page);
+  const asked = await stubPhotos(page, found);
+  await page.goto("/en/workspace");
+  await expect(page.locator(".spot-card .photo-credit")).toBeVisible();
+  expect(asked).toHaveLength(1);
+
+  await page.reload();
+  // Up with the first frame the card draws, not after a round trip.
+  await expect(page.locator(".spot-card .spot-photo img")).toHaveAttribute("src", found.url);
+  expect(asked).toHaveLength(1);
 });
