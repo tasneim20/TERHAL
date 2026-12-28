@@ -168,7 +168,11 @@ export const ar: Dictionary = {
       return `${hourly} و${rest} دقيقة`;
     },
     mapLabel: (layer: string, city: string) => `خريطة شوارع لمحطات ${layer} في ${city}. اسحب للتنقل، أو استخدم أزرار التقريب.`,
-    mapLookup: "ابحث على الخريطة",
+    mapLookup: "خرائط جوجل",
+    earthLookup: "جوجل إيرث",
+    mapViewLabel: "شكل الخريطة",
+    streetsView: "شوارع",
+    satelliteView: "قمر صناعي",
     exploreDetails: "تفاصيل أكثر",
     whyItFits: "لماذا تناسبك",
     photoOf: (place: string) => `صورة ${place}`,

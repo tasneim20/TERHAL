@@ -10,8 +10,11 @@ const TILE = Buffer.from(
 );
 
 export async function stubTiles(page: Page) {
-  await page.route("**://*.openstreetmap.org/**", (route) =>
-    route.fulfill({ status: 200, contentType: "image/png", body: TILE }));
+  // Both grounds the map can be drawn on: streets and satellite.
+  for (const host of ["**://*.openstreetmap.org/**", "**://*.arcgisonline.com/**"]) {
+    await page.route(host, (route) =>
+      route.fulfill({ status: 200, contentType: "image/png", body: TILE }));
+  }
 }
 
 export const path = (page: Page) => page.evaluate(() => location.pathname);

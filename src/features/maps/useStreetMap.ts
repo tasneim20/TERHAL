@@ -5,6 +5,28 @@ import type { Spot } from "@/types/journey";
 /** The route reads as one line whatever layer is open, so it keeps its own colour. */
 const ROUTE_COLOR = "#8C1D18";
 
+/**
+ * The two ways of looking at the ground, and where each comes from.
+ *
+ * Google's own tiles are not served outside Google's map libraries, so
+ * satellite here is Esri's imagery, which is the same view of the same world
+ * and asks only to be named. Both sets name their source in the corner,
+ * because both require it.
+ */
+export type MapView = "streets" | "satellite";
+
+const VIEWS: Record<MapView, { url: string; attribution: string }> = {
+  streets: {
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  },
+  satellite: {
+    // Esri numbers its tiles row before column, the other way round from OSM.
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attribution: 'Imagery &copy; <a href="https://www.esri.com">Esri</a>, Maxar, Earthstar Geographics',
+  },
+};
+
 const MIN_ZOOM = 3;
 const MAX_ZOOM = 18;
 
@@ -44,6 +66,7 @@ export function useStreetMap({
   onSelect,
   color,
   dir,
+  view,
 }: {
   holder: RefObject<HTMLDivElement | null>;
   stops: Spot[];
@@ -51,9 +74,13 @@ export function useStreetMap({
   onSelect: (spot: Spot) => void;
   color: string;
   dir: "ltr" | "rtl";
+  view: MapView;
 }) {
   const map = useRef<L.Map>(null);
   const drawn = useRef<L.LayerGroup>(null);
+  // Whether there is a map to draw on yet. The ground is laid by the effect
+  // below, which has to run again when the map itself is remade.
+  const [ready, setReady] = useState(false);
   const [zoom, setZoom] = useState(13);
   const [framed, setFramed] = useState(true);
 
@@ -77,22 +104,43 @@ export function useStreetMap({
       minZoom: MIN_ZOOM,
       maxZoom: MAX_ZOOM,
     });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: MAX_ZOOM,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(created);
     created.setView([48.8584, 2.2945], 13);
     created.on("zoomend", () => setZoom(created.getZoom()));
     created.on("movestart", () => setFramed(false));
     map.current = created;
     drawn.current = L.layerGroup().addTo(created);
     setZoom(created.getZoom());
+    setReady(true);
     return () => {
       created.remove();
       map.current = null;
+      setReady(false);
       drawn.current = null;
     };
   }, [holder]);
+
+  // What the ground is made of. Laid and taken up by this effect alone, so
+  // there is never a second one left underneath naming a source that is no
+  // longer being shown. Changing it leaves the stops, and the reader's own
+  // position and zoom, exactly where they were.
+  useEffect(() => {
+    const created = map.current;
+    if (!created) return;
+    const tiles = L.tileLayer(VIEWS[view].url, { maxZoom: MAX_ZOOM }).addTo(created);
+    // Under the pins and the route, whatever order they were added in.
+    tiles.bringToBack();
+
+    // The line in the corner is written here rather than left to the layer.
+    // Leaflet counts a layer's attribution again every time the control is
+    // moved, which the reading side does, and one count too many is a source
+    // still named after its tiles are gone.
+    const control = created.attributionControl;
+    control.addAttribution(VIEWS[view].attribution);
+    return () => {
+      tiles.remove();
+      control.removeAttribution(VIEWS[view].attribution);
+    };
+  }, [view, ready]);
 
   // The attribution sits away from the stop card, and follows the reading side.
   useEffect(() => {
