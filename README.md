@@ -47,8 +47,22 @@ at the top for the controls and at the bottom for the stop card. That room is
 measured against the map, so a short map on a phone still has space for the
 stops themselves.
 
-OpenStreetMap asks for attribution, which Leaflet renders in the corner, on the
-reading side. Tiles come from `tile.openstreetmap.org`, which needs no key.
+The ground can be drawn two ways, and which one is the reader's own choice rather
+than anything about the trip: **Streets**, from `tile.openstreetmap.org`, and
+**Satellite**, from Esri's World Imagery. Google's tiles are not served outside
+Google's own map libraries, so the satellite view is Esri's — the same view of the
+same world. Switching leaves the pins, the route, and where the reader had got to
+exactly as they were.
+
+Both sets ask to be named, so the corner names whichever is being shown and only
+that one. The line is written by the app rather than left to the tile layer:
+Leaflet counts a layer's attribution again every time that control is moved, which
+the reading side does, and one count too many leaves a source named after its tiles
+are gone.
+
+Each stop also links out, to **Google Maps** — searched by name and centred on
+where it stands, because the name alone finds a chain's other branch — and to
+**Google Earth**, which shows the same point tilted from about a kilometre up.
 
 ## Photographs of the places
 

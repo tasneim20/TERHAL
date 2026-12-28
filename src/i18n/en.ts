@@ -163,7 +163,11 @@ export const en = {
       return rest ? `${hours} hr ${rest}` : `${hours} hr`;
     },
     mapLabel: (layer: string, city: string) => `Street map of ${layer.toLowerCase()} stops in ${city}. Drag to pan, or use the zoom controls.`,
-    mapLookup: "Map lookup",
+    mapLookup: "Google Maps",
+    earthLookup: "Google Earth",
+    mapViewLabel: "How the map is drawn",
+    streetsView: "Streets",
+    satelliteView: "Satellite",
     exploreDetails: "Explore details",
     whyItFits: "Why it fits you",
     photoOf: (place: string) => `Photograph of ${place}`,

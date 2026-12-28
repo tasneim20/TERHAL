@@ -106,3 +106,52 @@ test("leaves no layer tab promising stops the open day does not hold", async ({ 
   await expect(page.locator(".map-marker").first()).toBeVisible();
   await expect(page.locator(".spot-card")).toBeVisible();
 });
+
+test("changes what the ground is made of, and says where it came from", async ({ page }) => {
+  await stubTiles(page);
+  await page.goto("/en/workspace");
+  const credit = page.locator(".leaflet-control-attribution");
+  await expect(credit).toContainText("OpenStreetMap");
+
+  await page.getByRole("button", { name: "Satellite" }).click();
+  await expect(credit).toContainText("Esri");
+  // The source that is no longer being shown is no longer named.
+  await expect(credit).not.toContainText("OpenStreetMap");
+  await expect(page.getByRole("button", { name: "Satellite" })).toHaveAttribute("aria-pressed", "true");
+  // One ground at a time, with the stops still drawn on it.
+  expect(await page.locator(".leaflet-tile-pane > *").count()).toBe(1);
+  expect(await page.locator(".map-marker").count()).toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: "Streets" }).click();
+  await expect(credit).toContainText("OpenStreetMap");
+  await expect(credit).not.toContainText("Esri");
+});
+
+test("keeps the reader where they were when the ground changes under them", async ({ page }) => {
+  await stubTiles(page);
+  await page.goto("/en/workspace");
+  // Read off what the reader is shown: the tiles themselves are numbered one
+  // way by the street map and another by the satellite one.
+  const shown = page.locator(".map-controls span");
+  await page.getByRole("button", { name: /^(تكبير|Zoom in)$/ }).click();
+  await page.waitForTimeout(400);
+  const zoomed = await shown.innerText();
+
+  await page.getByRole("button", { name: "Satellite" }).click();
+  await page.waitForTimeout(400);
+  await expect(shown).toHaveText(zoomed);
+});
+
+test("opens the stop on Google's own maps, by name and by where it stands", async ({ page }) => {
+  await stubTiles(page);
+  await page.goto("/en/workspace");
+  const maps = page.getByRole("link", { name: "Google Maps" });
+  const earth = page.getByRole("link", { name: "Google Earth" });
+  const mapsHref = await maps.getAttribute("href");
+  expect(mapsHref).toContain("google.com/maps/search/");
+  expect(mapsHref).toMatch(/@\d+\.\d+,\d+\.\d+,17z$/);
+  expect(await earth.getAttribute("href")).toMatch(/^https:\/\/earth\.google\.com\/web\/@\d+\.\d+,/);
+  // Both leave the trip where it is rather than taking the reader out of it.
+  await expect(maps).toHaveAttribute("target", "_blank");
+  await expect(earth).toHaveAttribute("target", "_blank");
+});

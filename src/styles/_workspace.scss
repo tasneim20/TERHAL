@@ -397,6 +397,56 @@
   font-size: 8px;
   font-weight: 600;
 }
+/* Google Maps and Google Earth, side by side: the first shows where a place
+   is, the second what it sits in. */
+.map-links {
+  display: flex;
+  gap: 6px;
+}
+.map-links a {
+  min-height: 35px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 5px 18px rgba(50, 50, 50, 0.1);
+  color: var(--indigo);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+/* Streets or satellite. Under the zoom controls, out of the stop card's way. */
+.map-views {
+  position: absolute;
+  z-index: 900;
+  inset-inline-start: 15px;
+  top: 64px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 6px;
+  background: white;
+  box-shadow: 0 5px 18px rgba(50, 50, 50, 0.12);
+}
+.map-views button {
+  min-height: 30px;
+  padding: 0 10px;
+  color: var(--indigo);
+  font-size: 8px;
+  font-weight: 700;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease;
+}
+.map-views button + button {
+  border-inline-start: 1px solid #eee;
+}
+.map-views button.active {
+  background: var(--indigo);
+  color: white;
+}
+
 .map-controls {
   position: absolute;
   z-index: 900;
