@@ -36,6 +36,12 @@ over OpenStreetMap tiles. Gemini returns a latitude and longitude for every
 stop, and the map places them where they actually are: the trip's own stops are
 pins, numbered in visiting order and joined by the route between them.
 
+A trip is also read a day at a time: the chips under the layers narrow the list and
+the map to one day, because "what am I doing on Tuesday?" is the question a layer
+cannot answer. A layer tab counts the stops the open day holds, and is turned off
+where it holds none, so no tab promises a stop that is not there. A stop taken out
+of the itinerary belongs to no day, and shows under "all days" alone.
+
 Only the open layer is drawn, and opening a layer frames its stops, leaving room
 at the top for the controls and at the bottom for the stop card. That room is
 measured against the map, so a short map on a phone still has space for the

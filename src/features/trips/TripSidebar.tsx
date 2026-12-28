@@ -4,14 +4,17 @@ import { useJourney } from "@/hooks/useJourney";
 import { useLanguage } from "@/hooks/useLanguage";
 import { usePageNavigation } from "@/hooks/usePageNavigation";
 import { layerData, layers } from "@/features/destinations/catalog";
-import { tripDates, tripLength } from "@/features/itinerary/schedule";
+import { dayOfStop, stopsInView, tripDates, tripLength } from "@/features/itinerary/schedule";
 
 export function TripSidebar({ open }: { open: boolean }) {
-  const { trip, plan, layer, selected, setSelected, selectLayer, saved } = useJourney();
+  const { trip, plan, layer, day, selectDay, visible, selected, setSelected, selectLayer, saved } = useJourney();
   const changePage = usePageNavigation();
   const { text } = useLanguage();
-  const inLayer = (key: typeof layer) => trip.spots.filter((spot) => spot.layer === key);
-  const dayOf = (id: string) => plan.findIndex((ids) => ids.includes(id)) + 1;
+  // Counted the way the list is filtered, so a tab never promises stops the
+  // day being read does not hold.
+  const inLayer = (key: typeof layer) => stopsInView(trip, plan, key, day);
+  const dayOf = (id: string) => dayOfStop(plan, id);
+  const days = trip.days.map((_, index) => index + 1);
   return (
         <aside id="workspace-layers" aria-label={text.workspace.sidebarLabel} className={`trip-sidebar ${open ? "layers-open" : ""}`}>
           <div className="trip-title">
@@ -51,12 +54,30 @@ export function TripSidebar({ open }: { open: boolean }) {
               </button>
             ))}
           </div>
+          {days.length > 1 && (
+            <div className="day-tabs" role="group" aria-label={text.workspace.dayFilterLabel}>
+              <button className={day ? "" : "active"} aria-pressed={!day} onClick={() => selectDay(0)}>
+                {text.workspace.allDays}
+              </button>
+              {days.map((number) => (
+                <button
+                  key={number}
+                  className={day === number ? "active" : ""}
+                  aria-pressed={day === number}
+                  aria-label={text.workspace.dayStops(number, plan[number - 1]?.length ?? 0)}
+                  onClick={() => selectDay(number)}
+                >
+                  {text.workspace.dayNumber(number)}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="route-list-head">
             <span>{text.layers[layer].short}</span>
             <small>{text.workspace.suggestedOrder}</small>
           </div>
           <div className="route-list">
-            {inLayer(layer).map((spot, index) => (
+            {visible.map((spot, index) => (
               <button
                 key={spot.id}
                 className={selected.id === spot.id ? "active" : ""}

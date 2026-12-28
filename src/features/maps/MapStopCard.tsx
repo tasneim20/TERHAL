@@ -5,7 +5,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { usePageNavigation } from "@/hooks/usePageNavigation";
 
 export function MapStopCard() {
-  const { trip, layer, selected, saved, toggleStop } = useJourney();
+  const { trip, layer, visible, selected, saved, toggleStop } = useJourney();
   const { text } = useLanguage();
   const changePage = usePageNavigation();
   const savedHere = saved.includes(selected.id);
@@ -19,7 +19,7 @@ export function MapStopCard() {
               <div className="spot-top">
                 <div>
                   <small>
-                    {text.itinerary.stop(trip.spots.filter((s) => s.layer === layer).findIndex((s) => s.id === selected.id) + 1)} ·{" "}
+                    {text.itinerary.stop(visible.findIndex((s) => s.id === selected.id) + 1)} ·{" "}
                     {selected.area}
                   </small>
                   <h2 dir="auto">{selected.name}</h2>

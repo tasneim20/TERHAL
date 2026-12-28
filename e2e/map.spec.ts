@@ -71,3 +71,38 @@ test("frames the stops again when the reader asks", async ({ page }) => {
 test("shows where the map came from", async ({ page }) => {
   await expect(page.locator(".leaflet-control-attribution")).toContainText(/OpenStreetMap/i);
 });
+
+// A trip is read a day at a time as often as it is read a layer at a time:
+// "what am I doing on Tuesday?" is the question the layers alone cannot answer.
+test("narrows the stops to one day of the trip", async ({ page, isMobile }) => {
+  await openDrawer(page, isMobile);
+  const days = page.locator(".day-tabs button");
+  await expect(days).toHaveCount(4);
+
+  const everyDay = await page.locator(".route-list button").count();
+  const marked = await page.locator(".map-marker").count();
+
+  await days.nth(2).click();
+  await expect(page.locator(".route-list button")).not.toHaveCount(everyDay);
+  for (const line of await page.locator(".route-list button p").allTextContents()) {
+    expect(line).toContain("اليوم 2");
+  }
+  await expect.poll(() => page.locator(".map-marker").count()).not.toBe(marked);
+
+  // Every day again, and the trip reads as it did.
+  await days.first().click();
+  await expect(page.locator(".route-list button")).toHaveCount(everyDay);
+});
+
+test("leaves no layer tab promising stops the open day does not hold", async ({ page, isMobile }) => {
+  await openDrawer(page, isMobile);
+  await page.locator(".day-tabs button").nth(2).click();
+  for (const tab of await page.locator(".layer-tabs button").all()) {
+    const empty = (await tab.textContent())?.includes("لا محطات")
+      || /\b0\b/.test(await tab.textContent() ?? "");
+    if (empty) await expect(tab).toBeDisabled();
+  }
+  // Whatever the day holds, something is open and drawn.
+  await expect(page.locator(".map-marker").first()).toBeVisible();
+  await expect(page.locator(".spot-card")).toBeVisible();
+});

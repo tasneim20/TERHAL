@@ -1,5 +1,5 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { togglePlanStop, type Plan } from "@/features/itinerary/schedule";
+import { dayOfStop, stopsInView, togglePlanStop, type Plan } from "@/features/itinerary/schedule";
 import { sampleTrip } from "@/features/trips/sampleTrip";
 import { useLanguage } from "@/hooks/useLanguage";
 import { isLanguage } from "@/i18n/LanguageProvider";
@@ -19,6 +19,11 @@ interface JourneyState {
   startTrip: (trip: Trip) => void;
   plan: Plan;
   layer: Layer;
+  /** The day being looked at, counting from 1; 0 is every day of the trip. */
+  day: number;
+  selectDay: (day: number) => void;
+  /** The stops the open layer and day hold: what the map draws and the list shows. */
+  visible: Spot[];
   selected: Spot;
   setSelected: (spot: Spot) => void;
   selectLayer: (layer: Layer) => void;
@@ -69,7 +74,12 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
     });
   }, [text, language]);
 
+  // Which day is being looked at. It is a way of reading the trip rather than
+  // part of it, so it is not saved, and opening another trip starts over.
+  const [day, setDay] = useState(0);
+
   const { trips, currentId } = library;
+  useEffect(() => setDay(0), [currentId]);
   const current = useMemo(
     () => trips.find(({ id }) => id === currentId) ?? trips[0],
     [trips, currentId],
@@ -127,7 +137,28 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
   const selectLayer = useCallback(
     (layer: Layer) => {
       updateCurrent((saved) => {
-        const first = saved.trip.spots.find((spot) => spot.layer === layer);
+        // Opening a layer keeps the day being read, and falls back to the whole
+        // trip only where that day holds nothing of the layer.
+        const first = stopsInView(saved.trip, saved.plan, layer, day)[0]
+          ?? saved.trip.spots.find((spot) => spot.layer === layer);
+        if (!first) return saved;
+        if (dayOfStop(saved.plan, first.id) !== day) setDay(0);
+        return { ...saved, selectedId: first.id };
+      });
+    },
+    [updateCurrent, day],
+  );
+
+  const selectDay = useCallback(
+    (next: number) => {
+      setDay(next);
+      updateCurrent((saved) => {
+        const selected = saved.trip.spots.find(({ id }) => id === saved.selectedId);
+        if (!next || !selected || dayOfStop(saved.plan, selected.id) === next) return saved;
+        // The stop being read is not on the day now being read. Stay in the
+        // same layer where that day has one, and otherwise open what it has.
+        const first = stopsInView(saved.trip, saved.plan, selected.layer, next)[0]
+          ?? saved.trip.spots.find((spot) => dayOfStop(saved.plan, spot.id) === next);
         return first ? { ...saved, selectedId: first.id } : saved;
       });
     },
@@ -151,13 +182,29 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
     [updateCurrent],
   );
 
+  const selected = useMemo(
+    () => trip.spots.find(({ id }) => id === selectedId) ?? trip.spots[0],
+    [trip.spots, selectedId],
+  );
+
+  // Held apart from the rest, and keyed on what it is made of rather than on
+  // the whole state: reading another stop of the same layer and day must not
+  // hand the map a new array, which it would read as a new set of stops and
+  // frame again, throwing away the zoom the reader chose.
+  const visible = useMemo(
+    () => stopsInView(trip, plan, selected.layer, day),
+    [trip, plan, selected.layer, day],
+  );
+
   const value = useMemo(() => {
-    const selected = trip.spots.find(({ id }) => id === selectedId) ?? trip.spots[0];
     return {
       trip,
       startTrip,
       plan,
       layer: selected.layer,
+      day,
+      selectDay,
+      visible,
       selected,
       setSelected,
       selectLayer,
@@ -173,7 +220,10 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
   }, [
     trip,
     plan,
-    selectedId,
+    selected,
+    visible,
+    day,
+    selectDay,
     startTrip,
     setSelected,
     selectLayer,

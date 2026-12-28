@@ -186,6 +186,37 @@
 .route-list-head {
   margin: 17px 0 6px;
 }
+
+/* One day of the open layer. A row that scrolls sideways rather than wrapping,
+   so a five day trip does not push the stops themselves off the panel. */
+.day-tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 13px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.day-tabs::-webkit-scrollbar {
+  display: none;
+}
+.day-tabs button {
+  flex: none;
+  min-height: 29px;
+  padding: 0 9px;
+  border: 1px solid #e4e1d9;
+  border-radius: 999px;
+  color: #6c6a63;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.day-tabs button.active {
+  border-color: var(--indigo);
+  color: var(--indigo);
+  background: white;
+  box-shadow: inset 0 0 0 1px var(--indigo);
+}
 .route-list {
   flex: 1;
   min-height: 0;
