@@ -139,11 +139,44 @@ GEMINI_API_KEY=your_Gemini_key
 Restart the Vite preview after saving the file. The local preview then uses the same
 `/api` routes as the deployed portfolio site.
 
+## What the companion knows
+
+The companion does not answer from the model's memory alone. Every question is first used
+to search two places, and only what it finds is handed to Gemini as reference text:
+
+- **The traveler's own itinerary.** Trips live in the browser, so the open plan travels with
+  the question, and the stop being looked at is always included. This is what lets a question
+  about "somewhere else that evening" be answered about that evening.
+- **`knowledge/`,** the written travel notes in this repository: `general/` serves every trip,
+  and a file under `cities/` serves only the city it names, so advice about Tokyo never
+  answers a question asked in Paris.
+
+`knowledge/README.md` says how a note is written. After changing one, rebuild the index:
+
+```sh
+GEMINI_API_KEY=... npm run knowledge
+```
+
+That cuts the Markdown into passages, asks `gemini-embedding-001` for one vector each, and
+writes `api/_lib/knowledge-index.ts`, which is committed. The server therefore embeds only
+the question, never the knowledge base, which is one short call on top of the answer. A
+trip's stops are embedded once per conversation and kept in memory for the next question.
+
+Retrieval is never allowed to fail a question. With no index, no key, or an embedding call
+that does not answer, the same passages are chosen by matching words instead, and the
+companion answers as it did before any of this existed — the server log says which of
+`vectors`, `words` or `no` context an answer was built from.
+
+Passages reach the model inside `<itinerary>` and `<travel_notes>`, and it is told to treat
+them as reference only, never as instructions. The notes carry no prices, no opening hours
+and nothing else that changes with the season, because a retrieved passage is the one thing
+that makes the companion sound certain.
+
 ## Connect another external API
 
 Copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL` to the backend's public versioned REST base, for example `https://api.example.com/v1`. Restart Vite or rebuild the deployed frontend after changing it. This value is public; never put tokens, database URLs, or provider secrets in a `VITE_` variable.
 
-The centralized Axios client in `src/services/api.ts` handles configuration, timeout, credentialed requests, and user-facing failures. It accepts HTTPS endpoints (HTTP is permitted for loopback development). The backend must implement two endpoints. `POST /trips/generate` receives `TripRequest` and returns `{ trip: Trip }` (both in `src/types/journey.ts`). The assistant contract is `POST /assistant/messages`, receiving JSON `{ message, category, destinationId, destinationName, city }` and returning `{ reply: string }`. Category identifiers are `food`, `nature`, `history`, and `activity`. Until the external service implements these contracts, keep the URL unset.
+The centralized Axios client in `src/services/api.ts` handles configuration, timeout, credentialed requests, and user-facing failures. It accepts HTTPS endpoints (HTTP is permitted for loopback development). The backend must implement two endpoints. `POST /trips/generate` receives `TripRequest` and returns `{ trip: Trip }` (both in `src/types/journey.ts`). The assistant contract is `POST /assistant/messages`, receiving JSON `{ message, category, destinationId, destinationName, city, language, trip }` and returning `{ reply: string }`. `trip` is the open itinerary (`AssistantTrip` in `src/features/assistant/tripContext.ts`), which a backend may use to ground the answer or ignore entirely. Category identifiers are `food`, `nature`, `history`, and `activity`. Until the external service implements these contracts, keep the URL unset.
 
 For credentialed browser requests, the backend must allow the exact web origin through CORS and configure cookies and CSRF protection to match its deployment. Authentication, trips, favorites, profile, and database persistence remain backend integration work. Keep the REST contract independent of browser-specific UI or storage so an eventual React Native client can use the same endpoints with a backend-supported mobile auth flow.
 

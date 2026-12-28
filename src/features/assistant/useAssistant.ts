@@ -3,6 +3,7 @@ import { apiConfigured } from "@/services/api";
 import { errorMessage } from "@/services/apiError";
 import { useLanguage } from "@/hooks/useLanguage";
 import { sendAssistantMessage } from "@/services/assistant";
+import { toAssistantTrip } from "./tripContext";
 import type { Spot, Trip } from "@/types/journey";
 
 export function useAssistant(trip: Trip, spot: Spot) {
@@ -24,6 +25,7 @@ export function useAssistant(trip: Trip, spot: Spot) {
     try {
       const reply = await sendAssistantMessage({
         message, category: spot.layer, destinationId: spot.id, destinationName: spot.name, city: trip.city, language,
+        trip: toAssistantTrip(trip),
       }, controller.signal);
       setMessages((current) => [...current, { text: message, author: "user" }, { text: reply, author: "ai" }]);
       setValue("");
