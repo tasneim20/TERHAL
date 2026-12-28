@@ -1,8 +1,17 @@
 # The knowledge base
 
-Markdown the travel companion is allowed to answer from. `general/` holds advice
-that travels with the traveler whatever the city; `cities/` holds one file per
-city, and its advice is only ever shown for that city.
+Markdown the travel companion is allowed to answer from, beside the traveler's
+own itinerary. `general/` holds advice that travels with the traveler whatever
+the city.
+
+The cities themselves are deliberately not written down here: the model knows
+them, and a file per city is a second thing to keep true. A note belongs here
+when it is advice the companion should give the same way every time, wherever
+the trip is.
+
+A file may still name a city, and then it serves only that city — nothing ships
+that way today, and it is how a note would be added for one city alone without
+reaching every trip.
 
 A file starts with a short front matter block:
 
