@@ -36,8 +36,11 @@ round. English keeps the base in one voice, the way `src/i18n/en.ts` does.
 its source. After changing anything here:
 
 ```sh
-GEMINI_API_KEY=... npm run knowledge
+npm run knowledge
 ```
+
+The key is read from `.env.local`, the same file `npm run dev` uses, so it only
+has to be written down once. A `GEMINI_API_KEY` set in the shell wins over it.
 
 Commit the rebuilt index. Without it the companion falls back to plain word
 matching, which still answers, but less well.

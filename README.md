@@ -154,8 +154,11 @@ to search two places, and only what it finds is handed to Gemini as reference te
 `knowledge/README.md` says how a note is written. After changing one, rebuild the index:
 
 ```sh
-GEMINI_API_KEY=... npm run knowledge
+npm run knowledge
 ```
+
+It reads `GEMINI_API_KEY` from the shell, or from `.env.local` where `npm run dev` already
+looks for it.
 
 That cuts the Markdown into passages, asks `gemini-embedding-001` for one vector each, and
 writes `api/_lib/knowledge-index.ts`, which is committed. The server therefore embeds only

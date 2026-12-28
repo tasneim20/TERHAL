@@ -19,6 +19,17 @@ import { encodeVector, readKnowledgeFile, type IndexedPassage } from "../api/_li
 import { EMBEDDING_DIMENSIONS, EMBEDDING_MODEL, embedTexts } from "../api/_lib/embeddings.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
+
+// The key already lives in `.env.local` for `npm run dev`, so read it from
+// there rather than asking for it twice. A shell variable still wins.
+for (const file of [".env.local", ".env"]) {
+  try {
+    process.loadEnvFile(path.join(root, file));
+  } catch {
+    // No such file, which is the usual case for one of the two.
+  }
+}
+
 const source = path.join(root, "knowledge");
 const target = path.join(root, "api", "_lib", "knowledge-index.ts");
 
@@ -51,21 +62,22 @@ console.log(`Read ${passages.length} passages from ${files.length} files.`);
 
 const key = process.env.GEMINI_API_KEY;
 if (key) {
-  const vectors = await embedTexts(
-    key,
-    passages.map(embeddableText),
-    "RETRIEVAL_DOCUMENT",
-    120_000,
-  );
-  passages.forEach((passage, index) => {
-    passage.vector = encodeVector(vectors[index]!);
-  });
-  console.log(
-    `Embedded all ${passages.length} with ${EMBEDDING_MODEL}, at ${EMBEDDING_DIMENSIONS} dimensions.`,
-  );
+  try {
+    const vectors = await embedTexts(key, passages.map(embeddableText), "RETRIEVAL_DOCUMENT", 120_000);
+    passages.forEach((passage, index) => {
+      passage.vector = encodeVector(vectors[index]!);
+    });
+    console.log(`Embedded all ${passages.length} with ${EMBEDDING_MODEL}, at ${EMBEDDING_DIMENSIONS} dimensions.`);
+  } catch (error) {
+    // Nothing is written on a failure: a half-embedded index is worse than none.
+    console.error(`\nCould not embed the knowledge base: ${error instanceof Error ? error.message : error}`);
+    console.error("HTTP 400 usually means the key is wrong, and 403 that it cannot reach the embedding model.");
+    process.exit(1);
+  }
 } else {
   console.warn(
-    "No GEMINI_API_KEY: writing passages without vectors, so the server will match words instead.",
+    "No GEMINI_API_KEY, in the shell or in .env.local: writing the passages without vectors,"
+      + " so the server will match words instead.",
   );
 }
 
