@@ -51,7 +51,9 @@ export function ChatPanel({ open, onClose, onLayer }: { open: boolean; onClose: 
             : text.companion.introPreview}
         </div>
         {messages.map((message, i) => (
-          <div className={`bubble ${message.author}`} key={i}>
+          // A question and its answer are now in whatever language each was written
+          // in, so each bubble reads in its own direction rather than the page's.
+          <div className={`bubble ${message.author}`} key={i} dir="auto">
             {message.author === "ai" ? <AssistantText text={message.text} /> : message.text}
           </div>
         ))}

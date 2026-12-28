@@ -172,7 +172,9 @@ that does not answer, the same passages are chosen by matching words instead, an
 companion answers as it did before any of this existed — the server log says which of
 `vectors`, `words` or `no` context an answer was built from.
 
-The companion answers about travel: this trip and its stops first, and otherwise any travel
+The companion answers in the language the question was written in, so an Arabic question is
+answered in Arabic on an English page; each message in the panel reads in its own direction.
+It answers about travel: this trip and its stops first, and otherwise any travel
 question at all — other cities, visas, flights, packing, money abroad. A question that is not
 about travel is the one thing it does not answer: arithmetic, code, news and general knowledge
 are declined in one sentence, in the reader's language.

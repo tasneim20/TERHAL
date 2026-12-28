@@ -83,7 +83,9 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
               + " naming real places you are confident exist.",
           ].join(" ")
           : "",
-        `Answer in ${language}, whatever language the question is written in.`,
+        "Answer in the language the traveler wrote their question in: an Arabic question is answered in"
+          + ` Arabic and an English one in English. Where that is unclear, answer in ${language}, the`
+          + " language the app is being read in.",
         "Do not claim that you made a reservation or verified live availability.",
       ].filter(Boolean).join(" "),
       maxOutputTokens: 350,
