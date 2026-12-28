@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "knowledge": "node --experimental-strip-types scripts/build-knowledge-index.ts",
     "check": "npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {

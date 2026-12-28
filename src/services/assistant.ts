@@ -1,5 +1,6 @@
 import { apiRequest } from "./api";
 import { ApiError } from "./apiError";
+import type { AssistantTrip } from "@/features/assistant/tripContext";
 
 export async function sendAssistantMessage(
   request: {
@@ -9,6 +10,8 @@ export async function sendAssistantMessage(
     destinationName: string;
     city: string;
     language: string;
+    /** The open itinerary, which the server retrieves the answer's context from. */
+    trip: AssistantTrip;
   },
   signal?: AbortSignal,
 ) {
