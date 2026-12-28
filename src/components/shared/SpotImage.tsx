@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { layerData } from "@/features/destinations/catalog";
 import { useJourney } from "@/hooks/useJourney";
 import { useLanguage } from "@/hooks/useLanguage";
-import { loadSpotPhoto, type SpotPhoto } from "@/services/photos";
+import { loadSpotPhotos, spotPhotosAtHand, type SpotPhoto } from "@/services/photos";
 import type { Spot } from "@/types/journey";
 
 /**
@@ -22,36 +22,41 @@ export function SpotImage(
 ) {
   const { trip } = useJourney();
   const { language, text } = useLanguage();
-  const [photo, setPhoto] = useState<SpotPhoto | null>(null);
-  // One picture failing says nothing about the other. Kept apart because they
-  // were not: the sample's own picture failing used to take the photograph
-  // down with it, and the card fell all the way to artwork.
-  const [photoBroken, setPhotoBroken] = useState(false);
+  // What is already known is drawn on the first frame, with nothing awaited:
+  // a trip opened again puts its photographs up with the page.
+  const [known, setKnown] = useState(() => (photos ? spotPhotosAtHand(spot, language) : undefined));
+  const [second, setSecond] = useState(false);
   const [sampleBroken, setSampleBroken] = useState(false);
 
   useEffect(() => {
+    if (!photos) return;
     let reading = true;
-    setPhoto(null);
-    setPhotoBroken(false);
-    if (photos) {
-      loadSpotPhoto(spot, trip.city, language).then((result) => {
-        if (reading) setPhoto(result);
-      });
-    }
+    setKnown(spotPhotosAtHand(spot, language));
+    setSecond(false);
+    loadSpotPhotos(spot, trip.city, language).then((result) => {
+      if (reading) setKnown(result);
+    });
     return () => {
       reading = false;
     };
   }, [spot, trip.city, language, photos]);
 
+  // Google hands out addresses that are signed and can expire between being
+  // found and being loaded. The other source's photograph came back with it,
+  // so the card changes to it rather than falling all the way to artwork.
+  const photo: SpotPhoto | undefined = second ? known?.alternate : known?.photo ?? known?.alternate;
   const style = position ? { objectPosition: position } : undefined;
-  if (photo && !photoBroken) {
+
+  if (photo) {
     return (
       <>
         <img
+          key={photo.url}
           src={photo.url}
           alt={text.workspace.photoOf(spot.name)}
-          loading="lazy"
-          onError={() => setPhotoBroken(true)}
+          decoding="async"
+          fetchPriority="high"
+          onError={() => setSecond(true)}
           style={style}
         />
         {/* The box sits on the reading side of the page, and the name inside it

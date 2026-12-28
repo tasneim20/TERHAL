@@ -1,5 +1,5 @@
 import { cleanText, createRateLimiter, send, sendError, type RequestLike, type ResponseLike } from "../_lib/http.js";
-import { findPhoto, type Photo } from "../_lib/photos.js";
+import { findPhotos, type Photos } from "../_lib/photos.js";
 
 /** A trip can hold thirty stops, and a reader may open all of them. */
 const withinRateLimit = createRateLimiter(120);
@@ -13,15 +13,20 @@ const withinRateLimit = createRateLimiter(120);
 const TTL_MS = { google: 20 * 60_000, wikimedia: 12 * 3_600_000, none: 60_000 };
 const CACHE_LIMIT = 300;
 
-const cache = new Map<string, { photo?: Photo; until: number }>();
+const cache = new Map<string, { found: Photos; until: number }>();
 
-function remember(key: string, photo: Photo | undefined) {
+function remember(key: string, found: Photos) {
   if (cache.size >= CACHE_LIMIT) {
     const oldest = cache.keys().next().value;
     if (oldest !== undefined) cache.delete(oldest);
   }
-  cache.set(key, { photo, until: Date.now() + TTL_MS[photo?.source ?? "none"] });
+  // By the one that is shown: the other may outlast it, but it is no use on
+  // its own once the first has to be looked up again.
+  cache.set(key, { found, until: Date.now() + TTL_MS[found.photo?.source ?? "none"] });
 }
+
+const answer = (res: ResponseLike, found: Photos) =>
+  send(res, 200, { photo: found.photo ?? null, alternate: found.alternate ?? null });
 
 export default async function handler(req: RequestLike, res: ResponseLike) {
   // Held by us rather than by the browser: a signed address that expires would
@@ -45,16 +50,16 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
   const key = `${language}|${lat.toFixed(4)}|${lng.toFixed(4)}|${name.toLowerCase()}`;
 
   const held = cache.get(key);
-  if (held && held.until > Date.now()) return send(res, 200, { photo: held.photo ?? null });
+  if (held && held.until > Date.now()) return answer(res, held.found);
 
   try {
-    const photo = await findPhoto(process.env.GOOGLE_MAPS_API_KEY, query);
-    remember(key, photo);
-    return send(res, 200, { photo: photo ?? null });
+    const found = await findPhotos(process.env.GOOGLE_MAPS_API_KEY, query);
+    remember(key, found);
+    return answer(res, found);
   } catch (error) {
     console.error("Photo lookup failed", error);
     // The card draws its artwork when there is no photograph, so a failure
     // here is not something the reader needs told.
-    return send(res, 200, { photo: null });
+    return answer(res, {});
   }
 }

@@ -80,6 +80,13 @@ browser, and it tries two sources in order:
    and knows the landmarks, which is most of what a first trip is made of, and knows
    nothing of restaurants and shops.
 
+Both are asked **at the same time**, not one and then the other: end to end, the place
+Google does not know is exactly the place the reader would have waited twice for.
+Google's is what shows, and Wikimedia's is sent with it and held in reserve — a signed
+address can expire between being found and being loaded, and a browser already holding
+the other one puts a photograph up without asking again. Neither source is waited on
+for longer than three and a half seconds.
+
 With neither, the card keeps the layer artwork it has always drawn. A photograph is
 never waited on: the artwork is what shows while the lookup is in the air.
 
@@ -91,8 +98,10 @@ and twelve thumbnails would be twelve lookups of pictures nobody is looking at.
 Answers are held on the server, keyed by place: Google's addresses are signed and
 expire, so they are kept for twenty minutes, Wikimedia's for half a day, and a stop
 found to have no photograph for a minute, so a town neither source knows is not asked
-about again at every stop. The browser holds its own copy for the session, so the
-three cards that show one stop cost one lookup.
+about again at every stop. The browser keeps its own copy, in memory for the session
+and in `localStorage` under the same deadlines, so the three cards that show one stop
+cost one lookup and a trip opened again draws its photographs with the page rather
+than a round trip later.
 
 ## Arabic and English
 

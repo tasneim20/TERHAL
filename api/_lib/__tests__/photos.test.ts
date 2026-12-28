@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { findGooglePhoto, findPhoto, findWikiPhoto } from "../photos";
+import { findGooglePhoto, findPhotos, findWikiPhoto } from "../photos";
 
 const query = { name: "Marché des Enfants Rouges", city: "Paris", lat: 48.8629, lng: 2.3626, language: "en" };
 
@@ -125,31 +125,55 @@ describe("a photograph from Wikimedia", () => {
   });
 });
 
-describe("choosing between the two", () => {
-  it("asks Google first when there is a key", async () => {
-    const calls = stub([googleFound, { photoUri: "https://lh3.example/photo" }]);
-    expect((await findPhoto("key", query))?.source).toBe("google");
-    expect(calls).toHaveLength(2);
+describe("asking both at once", () => {
+  it("shows Google's and keeps Wikimedia's in reserve", async () => {
+    // Answered by who is being asked: the two sources are asked together, so
+    // their four requests do not arrive in one fixed order.
+    vi.stubGlobal("fetch", (url: string) => {
+      if (url.includes("searchText")) return Promise.resolve(Response.json(googleFound));
+      if (url.includes("/media")) return Promise.resolve(Response.json({ photoUri: "https://lh3.example/photo" }));
+      if (url.includes("geosearch")) return Promise.resolve(Response.json(wikiFound));
+      return Promise.resolve(Response.json({}));
+    });
+    const found = await findPhotos("key", query);
+    expect(found.photo?.source).toBe("google");
+    expect(found.alternate?.source).toBe("wikimedia");
   });
 
-  it("falls back to Wikimedia when Google knows no photograph", async () => {
+  it("asks the two together, not one after the other", async () => {
+    // Each source answers after its own wait. End to end they would take both
+    // waits; together they take the longer one.
+    const waits: Record<string, number> = { "places.googleapis.com": 60, "en.wikipedia.org": 60 };
+    vi.stubGlobal("fetch", (url: string) =>
+      new Promise((resolve) =>
+        setTimeout(() => resolve(Response.json(url.includes("google") ? googleFound : wikiFound)),
+          waits[new URL(url).hostname] ?? 0)));
+    const started = Date.now();
+    await findPhotos("key", query);
+    expect(Date.now() - started).toBeLessThan(160);
+  });
+
+  it("shows Wikimedia's when Google knows no photograph", async () => {
     stub([{ places: [] }, wikiFound, {}]);
-    expect((await findPhoto("key", query))?.source).toBe("wikimedia");
+    const found = await findPhotos("key", query);
+    expect(found.photo?.source).toBe("wikimedia");
+    // Nothing is held in reserve behind the one being shown.
+    expect(found.alternate).toBeUndefined();
   });
 
-  it("falls back to Wikimedia when Google will not answer at all", async () => {
+  it("shows Wikimedia's when Google will not answer at all", async () => {
     stub([new Response("", { status: 500 }), wikiFound, {}]);
-    expect((await findPhoto("key", query))?.source).toBe("wikimedia");
+    expect((await findPhotos("key", query)).photo?.source).toBe("wikimedia");
   });
 
-  it("goes straight to Wikimedia with no key, and asks Google nothing", async () => {
+  it("asks Google nothing with no key", async () => {
     const calls = stub([wikiFound, {}]);
-    expect((await findPhoto(undefined, query))?.source).toBe("wikimedia");
+    expect((await findPhotos(undefined, query)).photo?.source).toBe("wikimedia");
     expect(calls.every((call) => !call.url.includes("googleapis"))).toBe(true);
   });
 
   it("gives back nothing, rather than failing, when neither has one", async () => {
     stub([{ places: [] }, { query: { pages: [] } }]);
-    expect(await findPhoto("key", query)).toBeUndefined();
+    expect(await findPhotos("key", query)).toEqual({ photo: undefined });
   });
 });
