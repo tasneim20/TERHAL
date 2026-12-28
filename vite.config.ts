@@ -5,6 +5,7 @@ import path from "node:path";
 
 import type { ApiHandler } from "./api/_lib/http.ts";
 import assistantHandler from "./api/assistant/messages.ts";
+import photoHandler from "./api/places/photo.ts";
 import tripHandler from "./api/trips/generate.ts";
 
 export default defineConfig(({ mode }) => {
@@ -20,6 +21,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       devApiRoute("/api/assistant/messages", assistantHandler),
       devApiRoute("/api/trips/generate", tripHandler),
+      devApiRoute("/api/places/photo", photoHandler),
     ],
     resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
   };

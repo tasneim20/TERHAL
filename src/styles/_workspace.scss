@@ -517,6 +517,35 @@
   font-weight: 700;
   text-transform: uppercase;
 }
+/* Who took the photograph. Both sources ask for it, and it sits on the picture
+   rather than under it, so no card has to make room it does not have. */
+.photo-credit {
+  position: absolute;
+  /* The details page lays a gradient over its photograph, and the gradient is
+     painted after the content it darkens. */
+  z-index: 2;
+  inset-inline-start: 0;
+  inset-block-end: 0;
+  max-width: 100%;
+  padding: 3px 7px;
+  border-start-end-radius: 4px;
+  background: rgba(23, 23, 30, 0.55);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 7px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.photo-credit span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.photo-credit a {
+  color: inherit;
+  text-decoration: underline;
+}
 .spot-content {
   min-width: 0;
   padding: 13px 13px 10px;

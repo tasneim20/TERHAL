@@ -50,6 +50,36 @@ stops themselves.
 OpenStreetMap asks for attribution, which Leaflet renders in the corner, on the
 reading side. Tiles come from `tile.openstreetmap.org`, which needs no key.
 
+## Photographs of the places
+
+A stop card shows a photograph of the place itself, looked up by name and by where
+it stands — the point matters, or a chain's branch in another country answers for the
+one the trip means. `api/places/photo.ts` does the looking up, so no key reaches the
+browser, and it tries two sources in order:
+
+1. **Google Places**, which knows almost everywhere a trip can name, down to a café.
+   It needs `GOOGLE_MAPS_API_KEY`: a Google Cloud key with the Places API enabled and
+   **billing on the account**, which is separate from the Gemini key. Google is asked
+   for the photograph's own address rather than its bytes, so the browser loads the
+   image straight from Google and the function stays out of the way.
+2. **Wikimedia**, through the Wikipedia of the language being read. It needs no key
+   and knows the landmarks, which is most of what a first trip is made of, and knows
+   nothing of restaurants and shops.
+
+With neither, the card keeps the layer artwork it has always drawn. A photograph is
+never waited on: the artwork is what shows while the lookup is in the air.
+
+Both sources ask for the photographer to be named beside their photograph, and the
+card does, over the picture, linked to where it came from. That is also why the
+itinerary's thumbnails are left as artwork: a credit nobody can read is not a credit,
+and twelve thumbnails would be twelve lookups of pictures nobody is looking at.
+
+Answers are held on the server, keyed by place: Google's addresses are signed and
+expire, so they are kept for twenty minutes, Wikimedia's for half a day, and a stop
+found to have no photograph for a minute, so a town neither source knows is not asked
+about again at every stop. The browser holds its own copy for the session, so the
+three cards that show one stop cost one lookup.
+
 ## Arabic and English
 
 The interface is bilingual. `src/i18n/` holds one dictionary per language:

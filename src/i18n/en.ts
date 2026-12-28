@@ -166,6 +166,7 @@ export const en = {
     mapLookup: "Map lookup",
     exploreDetails: "Explore details",
     whyItFits: "Why it fits you",
+    photoOf: (place: string) => `Photograph of ${place}`,
     samplePlanningNote: "Sample planning note",
   },
 

@@ -171,6 +171,7 @@ export const ar: Dictionary = {
     mapLookup: "ابحث على الخريطة",
     exploreDetails: "تفاصيل أكثر",
     whyItFits: "لماذا تناسبك",
+    photoOf: (place: string) => `صورة ${place}`,
     samplePlanningNote: "ملاحظة تخطيط نموذجية",
   },
 

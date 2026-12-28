@@ -12,7 +12,7 @@ export function MapStopCard() {
   return (
           <div className="spot-card">
             <div className="spot-photo">
-              <SpotImage layer={layer} />
+              <SpotImage spot={selected} />
               <span>{text.layers[layer].label}</span>
             </div>
             <div className="spot-content">
