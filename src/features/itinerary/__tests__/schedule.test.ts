@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moveStop, togglePlanStop } from "../schedule";
+import { dayOfStop, moveStop, stopsInView, togglePlanStop } from "../schedule";
 import type { Trip } from "@/types/journey";
 
 const stop = (id: string, time: string, day = 0) => ({
@@ -57,5 +57,47 @@ describe("moveStop", () => {
     const ids = ["a", "b"];
     moveStop(ids, 0, 1);
     expect(ids).toEqual(["a", "b"]);
+  });
+});
+
+describe("reading one day of the trip", () => {
+  const plan = [["morning", "noon", "evening"], ["second-day"]];
+  const mixed: Trip = {
+    ...trip,
+    spots: [...trip.spots, { ...stop("park", "4:00 PM"), layer: "nature" as const }],
+    days: [
+      { title: "One", spotIds: ["morning", "noon", "evening"] },
+      { title: "Two", spotIds: ["second-day", "park"] },
+    ],
+  };
+  const mixedPlan = [["morning", "noon", "evening"], ["second-day", "park"]];
+
+  it("counts the days from one, and says zero for a stop on none", () => {
+    expect(dayOfStop(plan, "morning")).toBe(1);
+    expect(dayOfStop(plan, "second-day")).toBe(2);
+    expect(dayOfStop(plan, "dropped")).toBe(0);
+  });
+
+  it("shows the whole layer when no day is chosen", () => {
+    expect(stopsInView(trip, plan, "food", 0).map((spot) => spot.id))
+      .toEqual(["morning", "noon", "evening", "second-day"]);
+  });
+
+  it("narrows the layer to one day", () => {
+    expect(stopsInView(trip, plan, "food", 1).map((spot) => spot.id))
+      .toEqual(["morning", "noon", "evening"]);
+    expect(stopsInView(trip, plan, "food", 2).map((spot) => spot.id)).toEqual(["second-day"]);
+  });
+
+  it("keeps the layer while narrowing the day", () => {
+    expect(stopsInView(mixed, mixedPlan, "food", 2).map((spot) => spot.id)).toEqual(["second-day"]);
+    expect(stopsInView(mixed, mixedPlan, "nature", 2).map((spot) => spot.id)).toEqual(["park"]);
+    expect(stopsInView(mixed, mixedPlan, "nature", 1)).toEqual([]);
+  });
+
+  it("leaves a stop taken out of the itinerary under every day and under none", () => {
+    const without = togglePlanStop(trip, plan, "noon");
+    expect(stopsInView(trip, without, "food", 0).map((spot) => spot.id)).toContain("noon");
+    expect(stopsInView(trip, without, "food", 1).map((spot) => spot.id)).not.toContain("noon");
   });
 });

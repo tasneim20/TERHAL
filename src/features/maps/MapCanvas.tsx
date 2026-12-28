@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { layerData } from "@/features/destinations/catalog";
 import { useJourney } from "@/hooks/useJourney";
@@ -16,10 +16,11 @@ export function MapCanvas({
   selected: Spot;
   onSelect: (spot: Spot) => void;
 }) {
-  const { trip } = useJourney();
+  // `visible` is the open layer narrowed to the day being read, and the store
+  // holds one array for it: a fresh array every render would refit the map and
+  // undo the reader's zoom.
+  const { trip, visible: stops } = useJourney();
   const { text, dir } = useLanguage();
-  // A fresh array every render would refit the map and undo the reader's zoom.
-  const stops = useMemo(() => trip.spots.filter((spot) => spot.layer === layer), [trip.spots, layer]);
   const holder = useRef<HTMLDivElement>(null);
   const { zoom, zoomIn, zoomOut, canZoomIn, canZoomOut, framed, frameStops } = useStreetMap({
     holder,

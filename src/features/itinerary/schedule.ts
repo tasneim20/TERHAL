@@ -1,5 +1,5 @@
 import type { Dictionary } from "@/i18n/en";
-import type { Trip } from "@/types/journey";
+import type { Layer, Trip } from "@/types/journey";
 
 /** Spot ids for each day, in visiting order. */
 export type Plan = string[][];
@@ -19,6 +19,22 @@ export function togglePlanStop(trip: Trip, plan: Plan, id: string): Plan {
     const later = day.findIndex((item) => timeOf(item) > timeOf(id));
     return later < 0 ? [...day, id] : [...day.slice(0, later), id, ...day.slice(later)];
   });
+}
+
+/** Which day of the plan a stop sits on, counting from 1; 0 when it is on none. */
+export function dayOfStop(plan: Plan, id: string) {
+  return plan.findIndex((ids) => ids.includes(id)) + 1;
+}
+
+/**
+ * The stops a reader is looking at: one layer, and one day of it when a day is
+ * chosen. Day 0 means every day, and a stop taken out of the itinerary belongs
+ * to no day, so it shows under "all days" and under none of them.
+ */
+export function stopsInView(trip: Trip, plan: Plan, layer: Layer, day: number) {
+  return trip.spots.filter(
+    (spot) => spot.layer === layer && (!day || dayOfStop(plan, spot.id) === day),
+  );
 }
 
 export function moveStop(ids: string[], from: number, to: number) {
