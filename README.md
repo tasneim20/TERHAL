@@ -95,9 +95,21 @@ card does, over the picture, linked to where it came from. That is also why the
 itinerary's thumbnails are left as artwork: a credit nobody can read is not a credit,
 and twelve thumbnails would be twelve lookups of pictures nobody is looking at.
 
+A photograph is asked for at the width it will be drawn at. The card is 132 pixels
+across and the page 1252, and loading one picture for both means either a card
+carrying ten times the bytes it shows or a page showing a picture stretched past what
+it holds. The widths are a short list — 400, 900, 1400 — because a size nobody else
+asks for is a size cached for nobody else. Opening a stop's page starts from the
+photograph the card already had and sharpens when its own arrives, and the sharper one
+is fetched before it is swapped in: changing the address of a picture that is on the
+screen empties it until the new one lands.
+
+Finding the place and sizing its photograph are separate, so a second width costs no
+second search — the expensive half, and the half whose answer does not change.
+
 Answers are held on the server, keyed by place: Google's addresses are signed and
-expire, so they are kept for twenty minutes, Wikimedia's for half a day, and a stop
-found to have no photograph for a minute, so a town neither source knows is not asked
+expire, so they are kept for twenty minutes, Wikimedia's for half a day, where a
+place's photographs are for a day, and a stop found to have no photograph for a minute, so a town neither source knows is not asked
 about again at every stop. The browser keeps its own copy, in memory for the session
 and in `localStorage` under the same deadlines, so the three cards that show one stop
 cost one lookup and a trip opened again draws its photographs with the page rather

@@ -9,7 +9,7 @@ const PICTURE = Buffer.from(
 
 /** Stands in for both lookups: the function, and the photographs it points at. */
 async function stubPhotos(page: Page, photo: unknown, alternate: unknown = null) {
-  const asked: { name: string; lat: number; lng: number; language: string }[] = [];
+  const asked: { name: string; lat: number; lng: number; language: string; width: number }[] = [];
   await page.route("**/api/places/photo", async (route) => {
     asked.push(route.request().postDataJSON());
     await route.fulfill({
@@ -60,19 +60,27 @@ test("keeps its artwork where no photograph is found", async ({ page }) => {
   await expect(page.locator(".spot-card .spot-photo")).toBeVisible();
 });
 
-test("asks about a stop once, however many cards show it", async ({ page }) => {
+test("asks about a stop once per size, and the page starts from the card's", async ({ page }) => {
   await stubTiles(page);
   const asked = await stubPhotos(page, found);
   await page.goto("/en/workspace");
   await expect(page.locator(".spot-card .photo-credit")).toBeVisible();
-  const first = asked.length;
+  // The card is 132 pixels across; it asks for the smallest size there is.
+  expect(asked).toHaveLength(1);
+  expect(asked[0]!.width).toBe(400);
 
   await page.getByRole("button", { name: /Explore details/ }).click();
+  // The page fills far more of the screen, so it asks for more — but it is
+  // not blank while that arrives: the card's photograph is already up.
   await expect(page.locator(".destination-hero .photo-credit")).toBeVisible();
+  await expect.poll(() => asked.length).toBe(2);
+  expect(asked[1]!.width).toBeGreaterThan(400);
+  expect(asked[1]!.name).toBe(asked[0]!.name);
+
   await page.getByRole("button", { name: /Back to map|العودة/ }).click();
   await expect(page.locator(".spot-card .photo-credit")).toBeVisible();
-
-  expect(asked.length).toBe(first);
+  // Going back asks nothing: that size is already known.
+  expect(asked).toHaveLength(2);
 });
 
 test("puts the other source up when the first photograph will not load", async ({ page }) => {

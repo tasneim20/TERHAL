@@ -1,15 +1,21 @@
 /**
  * A photograph of a real place, for the stop card.
  *
- * Two sources, in order. Google Places knows almost every place a trip can
- * name, down to a café, and needs a key on an account with billing. Wikimedia
- * knows the landmarks, needs nothing, and is where this falls back to — and
- * where it starts when no key is configured. Neither is required: with no
- * photograph the card keeps the artwork it has always drawn.
+ * Two sources, asked together. Google Places knows almost every place a trip
+ * can name, down to a café, and needs a key on an account with billing.
+ * Wikimedia knows the landmarks, needs nothing, and is where this falls back
+ * to — and where it starts when no key is configured. Neither is required:
+ * with no photograph the card keeps the artwork it has always drawn.
  *
  * The key never leaves the server. Google is asked for the photograph's own
  * address rather than the bytes, so the browser loads the image straight from
  * Google with no key in the URL, and the function stays out of the way.
+ *
+ * Finding the place and sizing its photograph are kept apart on purpose. The
+ * search is the expensive half and the answer does not change; the width does,
+ * because a card 132 pixels wide and a page 1252 pixels wide should not be
+ * loading the same picture. So a place is searched for once and sized as often
+ * as it is asked for.
  */
 
 export type Photo = {
@@ -29,7 +35,19 @@ export type PhotoQuery = {
   language: string;
 };
 
-const WIDTH = 900;
+/** What the sources know about a place, before any width is chosen. */
+export type Place = {
+  google?: { photoName: string; credit: string; creditUrl?: string };
+  wiki?: { site: string; title: string; file: string };
+};
+
+export type Photos = {
+  /** What to show: Google's where there is one, Wikimedia's otherwise. */
+  photo?: Photo;
+  /** The other one, for a browser whose first photograph will not load. */
+  alternate?: Photo;
+};
+
 /** How far from the stop a Wikipedia article may sit and still be about it. */
 const WIKI_RADIUS_M = 300;
 /**
@@ -38,6 +56,16 @@ const WIKI_RADIUS_M = 300;
  * reason the reader waited.
  */
 const TIMEOUT_MS = 3_500;
+
+/** The widths a photograph is ever asked for, so the sizes stay cacheable. */
+export const WIDTHS = [400, 900, 1400] as const;
+
+/** The smallest width that still covers what is being filled. */
+export function widthFor(wanted: unknown): number {
+  const asked = Number(wanted);
+  if (!Number.isFinite(asked)) return WIDTHS[1];
+  return WIDTHS.find((width) => width >= asked) ?? WIDTHS[WIDTHS.length - 1];
+}
 
 async function readJson<T>(url: string, init?: RequestInit): Promise<T | undefined> {
   const response = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -55,7 +83,7 @@ type SearchResult = {
 };
 
 /** Google Places: the place nearest this name and point, and its first photograph. */
-export async function findGooglePhoto(key: string, query: PhotoQuery): Promise<Photo | undefined> {
+export async function findGooglePlace(key: string, query: PhotoQuery): Promise<Place["google"]> {
   const found = await readJson<SearchResult>("https://places.googleapis.com/v1/places:searchText", {
     method: "POST",
     headers: {
@@ -75,34 +103,30 @@ export async function findGooglePhoto(key: string, query: PhotoQuery): Promise<P
 
   const photo = found?.places?.[0]?.photos?.[0];
   if (!photo?.name) return undefined;
-  const media = await readJson<{ photoUri?: string }>(
-    `https://places.googleapis.com/v1/${photo.name}/media`
-      + `?maxWidthPx=${WIDTH}&skipHttpRedirect=true&key=${encodeURIComponent(key)}`,
-  );
-  if (!media?.photoUri) return undefined;
   const author = photo.authorAttributions?.[0];
-  return {
-    url: media.photoUri,
-    credit: author?.displayName || "Google",
-    creditUrl: author?.uri,
-    source: "google",
-  };
+  return { photoName: photo.name, credit: author?.displayName || "Google", creditUrl: author?.uri };
 }
 
-type WikiResult = {
-  query?: {
-    pages?: Record<string, {
-      title?: string;
-      thumbnail?: { source?: string };
-      pageimage?: string;
-    }>;
-  };
-};
+/** The address of that photograph at this width, signed and short-lived. */
+export async function googlePhoto(
+  key: string,
+  place: NonNullable<Place["google"]>,
+  width: number,
+): Promise<Photo | undefined> {
+  const media = await readJson<{ photoUri?: string }>(
+    `https://places.googleapis.com/v1/${place.photoName}/media`
+      + `?maxWidthPx=${width}&skipHttpRedirect=true&key=${encodeURIComponent(key)}`,
+  );
+  if (!media?.photoUri) return undefined;
+  return { url: media.photoUri, credit: place.credit, creditUrl: place.creditUrl, source: "google" };
+}
+
+type WikiResult = { query?: { pages?: Record<string, { title?: string; pageimage?: string }> } };
 
 type FileResult = {
   query?: {
     pages?: Record<string, {
-      imageinfo?: { extmetadata?: Record<string, { value?: string }> }[];
+      imageinfo?: { thumburl?: string; url?: string; extmetadata?: Record<string, { value?: string }> }[];
     }>;
   };
 };
@@ -112,13 +136,15 @@ function plainText(value: string | undefined) {
   return value?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
 }
 
+const wikiSite = (language: string) => `https://${language === "ar" ? "ar" : "en"}.wikipedia.org`;
+
 /**
  * Wikipedia: the article written about whatever stands at this point, and the
  * picture at the top of it. Searched by place rather than by name, because the
  * trip's name for somewhere is not always the article's.
  */
-export async function findWikiPhoto(query: PhotoQuery): Promise<Photo | undefined> {
-  const site = `https://${query.language === "ar" ? "ar" : "en"}.wikipedia.org/w/api.php`;
+export async function findWikiPlace(query: PhotoQuery): Promise<Place["wiki"]> {
+  const site = wikiSite(query.language);
   const search = new URLSearchParams({
     action: "query",
     format: "json",
@@ -128,70 +154,85 @@ export async function findWikiPhoto(query: PhotoQuery): Promise<Photo | undefine
     ggsradius: String(WIKI_RADIUS_M),
     ggslimit: "5",
     prop: "pageimages",
-    piprop: "thumbnail|name",
-    pithumbsize: String(WIDTH),
+    piprop: "name",
   });
-  const found = await readJson<WikiResult>(`${site}?${search}`);
-  const page = Object.values(found?.query?.pages ?? {}).find((entry) => entry.thumbnail?.source);
-  if (!page?.thumbnail?.source) return undefined;
+  const found = await readJson<WikiResult>(`${site}/w/api.php?${search}`);
+  const page = Object.values(found?.query?.pages ?? {}).find((entry) => entry.pageimage);
+  if (!page?.pageimage) return undefined;
+  return { site, title: page.title ?? "", file: page.pageimage };
+}
 
-  // The picture's own page carries who made it and under what licence, which
-  // is what the licence asks to be shown.
-  const credit = page.pageimage
-    ? await readJson<FileResult>(`${site}?${new URLSearchParams({
-      action: "query",
-      format: "json",
-      formatversion: "1",
-      titles: `File:${page.pageimage}`,
-      prop: "imageinfo",
-      iiprop: "extmetadata",
-    })}`)
-    : undefined;
-  const meta = Object.values(credit?.query?.pages ?? {})[0]?.imageinfo?.[0]?.extmetadata;
-  const author = plainText(meta?.Artist?.value);
-  const licence = plainText(meta?.LicenseShortName?.value);
-
+/**
+ * That picture at this width, with who made it and under what licence, which
+ * is what the licence asks to be shown. One request for both.
+ */
+export async function wikiPhoto(place: NonNullable<Place["wiki"]>, width: number): Promise<Photo | undefined> {
+  const found = await readJson<FileResult>(`${place.site}/w/api.php?${new URLSearchParams({
+    action: "query",
+    format: "json",
+    formatversion: "1",
+    titles: `File:${place.file}`,
+    prop: "imageinfo",
+    iiprop: "url|extmetadata",
+    iiurlwidth: String(width),
+  })}`);
+  const info = Object.values(found?.query?.pages ?? {})[0]?.imageinfo?.[0];
+  const url = info?.thumburl || info?.url;
+  if (!url) return undefined;
+  const author = plainText(info?.extmetadata?.Artist?.value);
+  const licence = plainText(info?.extmetadata?.LicenseShortName?.value);
   return {
-    url: page.thumbnail.source,
+    url,
     credit: [author, licence].filter(Boolean).join(" · ") || "Wikimedia Commons",
-    creditUrl: page.title
-      ? `https://${query.language === "ar" ? "ar" : "en"}.wikipedia.org/wiki/${encodeURIComponent(page.title)}`
-      : undefined,
+    creditUrl: place.title ? `${place.site}/wiki/${encodeURIComponent(place.title)}` : undefined,
     source: "wikimedia",
   };
 }
 
-export type Photos = {
-  /** What to show: Google's where there is one, Wikimedia's otherwise. */
-  photo?: Photo;
-  /** The other one, for a browser whose first photograph will not load. */
-  alternate?: Photo;
-};
+const quietly = <T>(what: string, run: Promise<T | undefined>) =>
+  run.catch((error) => {
+    console.warn(`${what} photo lookup failed`, error);
+    return undefined;
+  });
 
 /**
- * Both sources at once, rather than one and then the other.
+ * Where a place's photographs are, from both sources at once.
  *
  * Asking Google first and Wikimedia only on its answer put two round trips end
  * to end for every place Google does not know, which is exactly the place the
  * reader waits longest for. Together they cost the slower of the two, and the
  * Wikimedia one is free either way.
- *
- * Both are sent back. A signed address can expire between being handed over
- * and being loaded, and a browser holding the other one already can put a
- * photograph up without asking again.
  */
-export async function findPhotos(key: string | undefined, query: PhotoQuery): Promise<Photos> {
+export async function findPlace(key: string | undefined, query: PhotoQuery): Promise<Place> {
   const [google, wiki] = await Promise.all([
-    key
-      ? findGooglePhoto(key, query).catch((error) => {
-        console.warn("Google Places photo lookup failed", error);
-        return undefined;
-      })
-      : undefined,
-    findWikiPhoto(query).catch((error) => {
-      console.warn("Wikimedia photo lookup failed", error);
-      return undefined;
-    }),
+    key ? quietly("Google Places", findGooglePlace(key, query)) : undefined,
+    quietly("Wikimedia", findWikiPlace(query)),
+  ]);
+  return { google, wiki };
+}
+
+/**
+ * Both photographs at this width. Both are sent back: a signed address can
+ * expire between being handed over and being loaded, and a browser holding the
+ * other one already can put a photograph up without asking again.
+ */
+export async function sizePhotos(
+  key: string | undefined,
+  place: Place,
+  width: number,
+): Promise<Photos> {
+  const [google, wiki] = await Promise.all([
+    key && place.google ? quietly("Google Places", googlePhoto(key, place.google, width)) : undefined,
+    place.wiki ? quietly("Wikimedia", wikiPhoto(place.wiki, width)) : undefined,
   ]);
   return google ? { photo: google, alternate: wiki } : { photo: wiki };
+}
+
+/** The whole way through, for a place nothing is remembered about. */
+export async function findPhotos(
+  key: string | undefined,
+  query: PhotoQuery,
+  width: number = WIDTHS[1],
+): Promise<Photos> {
+  return await sizePhotos(key, await findPlace(key, query), width);
 }

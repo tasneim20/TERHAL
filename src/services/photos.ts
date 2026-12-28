@@ -22,6 +22,8 @@ export interface SpotPhotos {
  * asked about again the moment the page is opened.
  */
 const KEEP_MS = { google: 15 * 60_000, wikimedia: 12 * 3_600_000, none: 5 * 60_000 };
+/** The widths the server will size a photograph to; see `api/_lib/photos.ts`. */
+const WIDTHS = [1400, 900, 400];
 const STORE = "terhal.photos";
 const STORE_LIMIT = 120;
 
@@ -71,15 +73,33 @@ function keep(key: string, result: SpotPhotos) {
   }
 }
 
-const keyOf = (spot: Spot, language: string) => `${language}|${spot.id}|${spot.name}`;
+const keyOf = (spot: Spot, language: string, width: number) =>
+  `${language}|${width}|${spot.id}|${spot.name}`;
+
+/**
+ * How wide a photograph has to be to fill this box on this screen. The widths
+ * are a short list on purpose: a size nobody else asks for is a size cached
+ * for nobody else.
+ */
+export function photoWidth(box: "card" | "hero"): number {
+  const dense = typeof devicePixelRatio === "number" && devicePixelRatio > 1;
+  if (box === "card") return 400;
+  const wide = typeof innerWidth === "number" && innerWidth > 700;
+  return wide || dense ? 1400 : 900;
+}
 
 /**
  * The photographs of a place, and nothing thrown if there are none: the card
  * has artwork to fall back on, and a missing photograph is not a failure worth
  * telling the reader about.
  */
-export function loadSpotPhotos(spot: Spot, city: string, language: string): Promise<SpotPhotos> {
-  const key = keyOf(spot, language);
+export function loadSpotPhotos(
+  spot: Spot,
+  city: string,
+  language: string,
+  width: number,
+): Promise<SpotPhotos> {
+  const key = keyOf(spot, language, width);
   const held = found.get(key);
   if (held) return Promise.resolve(held);
   const already = asking.get(key);
@@ -97,6 +117,7 @@ export function loadSpotPhotos(spot: Spot, city: string, language: string): Prom
     lat: spot.lat,
     lng: spot.lng,
     language,
+    width,
   })
     .then((result) => ({ photo: readPhoto(result?.photo), alternate: readPhoto(result?.alternate) }))
     .catch(() => ({}) as SpotPhotos)
@@ -110,6 +131,17 @@ export function loadSpotPhotos(spot: Spot, city: string, language: string): Prom
   return request;
 }
 
-/** What is already known, with nothing asked and nothing waited for. */
-export const spotPhotosAtHand = (spot: Spot, language: string): SpotPhotos | undefined =>
-  found.get(keyOf(spot, language)) ?? readStore()[keyOf(spot, language)]?.found;
+/**
+ * What is already known, with nothing asked and nothing waited for. A card
+ * takes a wider photograph than it needs over waiting for its own size, so a
+ * stop opened in the page draws at once on the card too.
+ */
+export function spotPhotosAtHand(spot: Spot, language: string, width: number): SpotPhotos | undefined {
+  const kept = readStore();
+  for (const size of [width, ...WIDTHS].filter((one, at, all) => all.indexOf(one) === at)) {
+    const key = keyOf(spot, language, size);
+    const held = found.get(key) ?? kept[key]?.found;
+    if (held?.photo) return held;
+  }
+  return undefined;
+}
